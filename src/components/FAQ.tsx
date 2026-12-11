@@ -1,10 +1,142 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Minus, Phone, HelpCircle } from 'lucide-react';
 
+import {
+  getOpeningStatus,
+  getActiveOpeningHours,
+  getParisDate,
+  formatTime
+} from '../config/openingHours';
+
+const DAY_NAMES = [
+  'dimanche',
+  'lundi',
+  'mardi',
+  'mercredi',
+  'jeudi',
+  'vendredi',
+  'samedi'
+];
+
 const FAQ: React.FC = () => {
 
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] =
+    useState<number | null>(null);
+
+  const [now, setNow] = useState(new Date());
+
+  // ACTUALISATION AUTOMATIQUE DES HORAIRES
+
+  useEffect(() => {
+
+    const interval = setInterval(() => {
+      setNow(new Date());
+    }, 15000);
+
+    return () => clearInterval(interval);
+
+  }, []);
+
+  // RÉCUPÉRATION DES HORAIRES ACTIFS
+
+  const today = getParisDate(now);
+
+  const status = getOpeningStatus(now);
+
+  const activeHours = getActiveOpeningHours(today);
+
+  const orderedDays = [1, 2, 3, 4, 5, 6, 0];
+
+  const groups: {
+    days: number[];
+    hours: string;
+  }[] = [];
+
+  orderedDays.forEach(day => {
+
+    const periods = activeHours[day] || [];
+
+    if (periods.length === 0) return;
+
+    const hours = periods.map(period =>
+      `de ${formatTime(period.open)} à ${formatTime(period.close)}`
+    ).join(' et ');
+
+    const lastGroup = groups[groups.length - 1];
+
+    const previousDay = orderedDays[
+      orderedDays.indexOf(day) - 1
+    ];
+
+    if (
+      lastGroup &&
+      lastGroup.hours === hours &&
+      lastGroup.days[lastGroup.days.length - 1] === previousDay
+    ) {
+
+      lastGroup.days.push(day);
+
+    } else {
+
+      groups.push({
+        days: [day],
+        hours
+      });
+
+    }
+
+  });
+
+  // GÉNÉRATION AUTOMATIQUE DE LA RÉPONSE
+
+  const hoursText = groups.map(group => {
+
+    const first = DAY_NAMES[group.days[0]];
+
+    const last =
+      DAY_NAMES[group.days[group.days.length - 1]];
+
+    const dayLabel = group.days.length === 1
+      ? `le ${first}`
+      : `du ${first} au ${last}`;
+
+    return `${dayLabel}, ${group.hours}`;
+
+  }).join(' ; ');
+
+  const closedDays = orderedDays
+    .filter(day => (activeHours[day] || []).length === 0)
+    .map(day => DAY_NAMES[day]);
+
+  const closedDaysText =
+    closedDays.length > 1
+      ? `${closedDays.slice(0, -1).join(', ')} et ${closedDays[closedDays.length - 1]}`
+      : closedDays[0] || '';
+
+  const openingAnswer = [
+
+    status.isSpecialSchedule
+      ? `Nous appliquons actuellement nos horaires spécifiques : ${status.scheduleName}.`
+      : '',
+
+    hoursText
+      ? `Nous sommes ouverts ${hoursText}.`
+      : 'Nous ne prévoyons actuellement aucun créneau régulier d’ouverture.',
+
+    closedDays.length > 0
+      ? `Jours de fermeture : ${closedDaysText}.`
+      : '',
+
+    status.isExceptional
+      ? `Nous sommes actuellement fermés exceptionnellement. ${status.detail}.`
+      : '',
+
+    'Retrouvez nos horaires actualisés et nos éventuelles fermetures exceptionnelles dans la rubrique « Nous trouver ».'
+
+  ].filter(Boolean).join(' ');
+
+  // QUESTIONS FRÉQUENTES
 
   const questions = [
 
@@ -25,12 +157,12 @@ const FAQ: React.FC = () => {
 
     {
       question: "Peut-on manger sur place ou à emporter ?",
-      answer: "Oui, vous pouvez déguster nos spécialités directement au restaurant ou commander à emporter."
+      answer: "Oui, vous pouvez déguster nos spécialités directement au restaurant ou commander à emporter. Notre carte interactive adapte automatiquement les tarifs concernés selon votre choix."
     },
 
     {
       question: "Quels sont vos horaires d'ouverture ?",
-      answer: "Nous sommes ouverts du mardi au samedi, de 11h30 à 14h00 et de 18h00 à 22h00. Les éventuelles modifications sont annoncées directement sur notre site."
+      answer: openingAnswer
     },
 
     {
@@ -142,6 +274,7 @@ const FAQ: React.FC = () => {
                 >
 
                   <button
+                    id={`faq-question-${index}`}
                     type="button"
                     onClick={() =>
                       setOpenIndex(isOpen ? null : index)
@@ -182,6 +315,8 @@ const FAQ: React.FC = () => {
 
                       <motion.div
                         id={`faq-answer-${index}`}
+                        role="region"
+                        aria-labelledby={`faq-question-${index}`}
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
