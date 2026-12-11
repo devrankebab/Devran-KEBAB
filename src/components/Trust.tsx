@@ -1,5 +1,6 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
+
 import {
   Star,
   ArrowUpRight,
@@ -18,10 +19,16 @@ const Trust: React.FC = () => {
 
   const rating = 4.7;
 
+  const formattedRating =
+    rating.toLocaleString('fr-FR');
+
+  const reduceMotion = useReducedMotion();
+
   return (
 
     <section
       id="avis"
+      aria-labelledby="trust-title"
       className="relative py-16 md:py-32 bg-white overflow-hidden scroll-mt-36"
     >
 
@@ -37,33 +44,48 @@ const Trust: React.FC = () => {
         {/* EN-TÊTE */}
 
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={
+            reduceMotion
+              ? false
+              : { opacity: 0, y: 25 }
+          }
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.6
+          }}
           className="max-w-3xl mb-10 md:mb-16"
         >
 
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-red-100 text-brand-red rounded-full text-[10px] font-black uppercase tracking-widest mb-6">
 
-            <Heart size={13} />
+            <Heart
+              size={13}
+              aria-hidden="true"
+            />
 
             Votre confiance, notre fierté
 
           </div>
 
-          <h2 className="font-display text-[clamp(42px,6vw,80px)] leading-[0.95] text-brand-black">
+          <h2
+            id="trust-title"
+            className="font-display text-[clamp(42px,6vw,80px)] leading-[0.95] text-brand-black"
+          >
 
             MERCI POUR
+
             <br />
 
             <span className="text-brand-red">
+
               VOTRE CONFIANCE.
+
             </span>
 
           </h2>
 
-          <p className="text-gray-500 text-base md:text-lg font-medium leading-relaxed mt-6 max-w-xl">
+          <p className="text-gray-600 text-base md:text-lg font-medium leading-relaxed mt-6 max-w-xl">
 
             Votre satisfaction est notre plus belle récompense.
             Merci à tous ceux qui partagent leur expérience
@@ -79,35 +101,53 @@ const Trust: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
 
           <motion.div
-            initial={{ opacity: 0, y: 25 }}
+            initial={
+              reduceMotion
+                ? false
+                : { opacity: 0, y: 25 }
+            }
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.6
+            }}
             className="lg:col-span-5 bg-brand-black text-white rounded-[2rem] md:rounded-[2.5rem] p-8 md:p-12 relative overflow-hidden"
           >
 
             <Quote
               size={160}
               className="absolute -right-8 -bottom-8 text-white opacity-5 pointer-events-none"
+              aria-hidden="true"
             />
 
             <div className="relative">
 
-              <span className="text-xs font-black uppercase tracking-[0.2em] text-gray-400">
+              <span className="text-xs font-black uppercase tracking-[0.2em] text-gray-300">
 
                 Notre note Google
 
               </span>
 
-              <div className="flex items-end gap-3 mt-4">
+              {/* NOTE ACCESSIBLE */}
+
+              <p className="sr-only">
+
+                Note de {formattedRating} étoiles sur 5.
+
+              </p>
+
+              <div
+                className="flex items-end gap-3 mt-4"
+                aria-hidden="true"
+              >
 
                 <span className="font-display text-[90px] md:text-[120px] leading-none">
 
-                  {rating.toLocaleString('fr-FR')}
+                  {formattedRating}
 
                 </span>
 
-                <span className="text-gray-400 font-display text-4xl mb-2">
+                <span className="text-gray-300 font-display text-4xl mb-2">
 
                   /5
 
@@ -119,7 +159,7 @@ const Trust: React.FC = () => {
 
               <div
                 className="flex gap-2 mt-5 mb-6"
-                aria-label={`Note de ${rating.toLocaleString('fr-FR')} étoiles sur 5`}
+                aria-hidden="true"
               >
 
                 {[0, 1, 2, 3, 4].map(index => {
@@ -134,13 +174,13 @@ const Trust: React.FC = () => {
                     <div
                       key={index}
                       className="relative w-7 h-7 md:w-8 md:h-8"
-                      aria-hidden="true"
                     >
 
                       <Star
                         className="w-full h-full text-gray-600"
                         fill="currentColor"
                         strokeWidth={0}
+                        aria-hidden="true"
                       />
 
                       <div
@@ -152,6 +192,7 @@ const Trust: React.FC = () => {
                           className="w-7 h-7 md:w-8 md:h-8 max-w-none text-yellow-400"
                           fill="currentColor"
                           strokeWidth={0}
+                          aria-hidden="true"
                         />
 
                       </div>
@@ -180,7 +221,10 @@ const Trust: React.FC = () => {
 
                 Consulter tous les avis
 
-                <ArrowUpRight size={20} />
+                <ArrowUpRight
+                  size={20}
+                  aria-hidden="true"
+                />
 
               </a>
 
@@ -192,20 +236,30 @@ const Trust: React.FC = () => {
           {/* INVITATION À LAISSER UN AVIS */}
 
           <motion.div
-            initial={{ opacity: 0, y: 25 }}
+            initial={
+              reduceMotion
+                ? false
+                : { opacity: 0, y: 25 }
+            }
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.15 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.6,
+              delay: reduceMotion ? 0 : 0.15
+            }}
             className="lg:col-span-7 bg-brand-gray border border-gray-100 rounded-[2rem] md:rounded-[2.5rem] p-8 md:p-12 flex flex-col justify-center"
           >
 
             <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center text-brand-red mb-6">
 
-              <MessageSquare size={30} />
+              <MessageSquare
+                size={30}
+                aria-hidden="true"
+              />
 
             </div>
 
-            <span className="text-brand-red text-xs font-black uppercase tracking-widest mb-3">
+            <span className="text-rose-700 text-xs font-black uppercase tracking-widest mb-3">
 
               Votre expérience compte
 
@@ -214,13 +268,14 @@ const Trust: React.FC = () => {
             <h3 className="font-display text-4xl md:text-5xl leading-tight">
 
               VOUS AVEZ MANGÉ
+
               <br />
 
               CHEZ NOUS ?
 
             </h3>
 
-            <p className="text-gray-500 font-medium leading-relaxed mt-5 max-w-lg">
+            <p className="text-gray-600 font-medium leading-relaxed mt-5 max-w-lg">
 
               Que vous soyez un habitué ou que ce soit votre
               première visite, votre avis nous aide à continuer
@@ -234,18 +289,24 @@ const Trust: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Déposer un avis Google sur Devran Kebab"
-              className="mt-8 bg-brand-red text-white px-6 py-5 rounded-xl font-black flex items-center justify-center gap-3 w-full sm:w-fit hover:opacity-90 active:scale-95 transition-all"
+              className="mt-8 bg-brand-red text-white px-6 py-5 rounded-xl font-black flex items-center justify-center gap-3 w-full sm:w-fit hover:bg-rose-700 active:scale-95 transition-all"
             >
 
-              <Star size={21} />
+              <Star
+                size={21}
+                aria-hidden="true"
+              />
 
               Donner votre avis
 
-              <ArrowUpRight size={18} />
+              <ArrowUpRight
+                size={18}
+                aria-hidden="true"
+              />
 
             </a>
 
-            <p className="text-xs text-gray-400 font-medium mt-4">
+            <p className="text-xs text-gray-600 font-medium mt-4">
 
               Partagez votre expérience sur notre fiche Google.
 
@@ -259,14 +320,23 @@ const Trust: React.FC = () => {
         {/* SIGNATURE DE MARQUE */}
 
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={
+            reduceMotion
+              ? false
+              : { opacity: 0 }
+          }
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.8
+          }}
           className="mt-12 md:mt-16 flex flex-wrap items-center justify-center gap-3 text-center"
         >
 
-          <div className="hidden sm:block h-px w-16 bg-gray-200" />
+          <div
+            className="hidden sm:block h-px w-16 bg-gray-200"
+            aria-hidden="true"
+          />
 
           <span className="font-display text-xl md:text-3xl tracking-tight">
 
@@ -278,9 +348,13 @@ const Trust: React.FC = () => {
             size={24}
             className="text-brand-red"
             fill="currentColor"
+            aria-hidden="true"
           />
 
-          <div className="hidden sm:block h-px w-16 bg-gray-200" />
+          <div
+            className="hidden sm:block h-px w-16 bg-gray-200"
+            aria-hidden="true"
+          />
 
         </motion.div>
 
