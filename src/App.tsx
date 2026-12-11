@@ -14,8 +14,7 @@ import StickyCall from './components/StickyCall';
 import CookieConsent from './components/CookieConsent';
 
 import {
-  setupAnalyticsTracking,
-  openCookiePreferences
+  setupAnalyticsTracking
 } from './config/analytics';
 
 function App() {
@@ -65,24 +64,8 @@ function App() {
 
       </main>
 
-      {/* PIED DE PAGE */}
+      {/* PIED DE PAGE ET INFORMATIONS LÉGALES */}
       <Footer />
-
-      {/* PRÉFÉRENCES DE CONFIDENTIALITÉ */}
-
-      <div className="bg-black text-center px-4 pt-3 pb-28 md:pb-5">
-
-        <button
-          type="button"
-          onClick={openCookiePreferences}
-          className="text-xs text-gray-400 hover:text-white underline underline-offset-4 transition-colors"
-        >
-
-          Préférences de confidentialité
-
-        </button>
-
-      </div>
 
       {/* NAVIGATION MOBILE */}
       <StickyCall />
