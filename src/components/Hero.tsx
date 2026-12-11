@@ -1,28 +1,37 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { Phone, ArrowDown, MapPin, Star } from 'lucide-react';
-import kebabHeroImg from '../kebab-hero.jpg';
+
+import kebabHeroImg from '../kebab-hero.webp';
+
+const GOOGLE_URL =
+  'https://www.google.com/maps/search/?api=1&query=Devran+Kebab+20+Rue+Georges+Trouillot+Lons-le-Saunier';
 
 const Hero: React.FC = () => {
 
   const scrollToMenu = () => {
+
     const menu = document.getElementById('menu');
 
     if (menu) {
+
       menu.scrollIntoView({
         behavior: 'smooth',
         block: 'start'
       });
+
     }
+
   };
 
   return (
+
     <section
       id="accueil"
       className="relative min-h-screen flex items-center pt-28 pb-12 lg:pt-28 lg:pb-24 bg-brand-white text-brand-black overflow-hidden"
     >
 
-      {/* Décoration de fond */}
+      {/* DÉCORATION DE FOND */}
+
       <div
         className="absolute -top-40 -right-40 w-[500px] h-[500px] bg-red-50 rounded-full blur-3xl opacity-60 pointer-events-none"
         aria-hidden="true"
@@ -34,66 +43,68 @@ const Hero: React.FC = () => {
 
           {/* TITRE PRINCIPAL */}
 
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:self-end"
-          >
+          <div className="lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:self-end">
 
-            {/* Badge qualité */}
+            {/* BADGE QUALITÉ */}
 
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-red-100 text-brand-red rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider mb-5 lg:mb-6">
 
-              <span className="w-2 h-2 rounded-full bg-brand-red" />
+              <span
+                className="w-2 h-2 rounded-full bg-brand-red"
+                aria-hidden="true"
+              />
 
               Premium & Fait Maison
 
             </div>
 
-            {/* Slogan */}
+            {/* SLOGAN */}
 
             <h1 className="text-[clamp(38px,9vw,100px)] font-display leading-[0.9] tracking-tight text-brand-black">
 
               LA VIE EST BELLE
+
               <br />
 
               CHEZ
+
               <br />
 
               <span className="text-brand-red">
+
                 DEVRAN KEBAB.
+
               </span>
 
             </h1>
 
-          </motion.div>
+          </div>
 
 
           {/* PHOTOGRAPHIE DU KEBAB */}
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-2 relative w-full max-w-[340px] sm:max-w-md lg:max-w-none mx-auto mt-3 lg:mt-0"
-          >
+          <div className="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-2 relative w-full max-w-[340px] sm:max-w-md lg:max-w-none mx-auto mt-3 lg:mt-0">
 
-            {/* Badge Google */}
+            {/* BADGE GOOGLE */}
 
             <a
-              href="https://www.google.com/maps/search/?api=1&query=Devran+Kebab+20+Rue+Georges+Trouillot+Lons-le-Saunier"
+              href={GOOGLE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Consulter les avis Google de Devran Kebab"
+              aria-label="Consulter les avis Google de Devran Kebab, note de 4,7 sur 5"
               className="absolute -top-3 -right-2 lg:-top-10 lg:-right-6 badge-float z-20 bg-white p-3 lg:p-6 rounded-2xl lg:rounded-3xl shadow-2xl border border-gray-50 text-center hover:scale-105 transition-transform"
             >
 
               <div className="text-brand-red font-black text-2xl lg:text-4xl mb-1">
+
                 4,7/5
+
               </div>
 
-              <div className="text-yellow-400 flex justify-center gap-0.5 mb-2">
+              <div
+                className="text-yellow-400 flex justify-center gap-0.5 mb-2"
+                aria-hidden="true"
+              >
 
                 {[...Array(5)].map((_, i) => (
 
@@ -108,46 +119,48 @@ const Hero: React.FC = () => {
 
               </div>
 
-              <div className="text-[9px] lg:text-[10px] text-gray-500 font-black uppercase tracking-wide">
+              <div className="text-[9px] lg:text-[10px] text-gray-600 font-black uppercase tracking-wide">
+
                 Avis Google
+
               </div>
 
               <div className="text-[9px] lg:text-[10px] text-brand-red font-bold mt-1">
+
                 Consulter les avis
+
               </div>
 
             </a>
 
 
-            {/* Image originale */}
+            {/* IMAGE WEBP OPTIMISÉE */}
 
             <div className="rounded-[2rem] lg:rounded-[3rem] overflow-hidden shadow-2xl border-[7px] lg:border-[12px] border-white rotate-2 bg-brand-gray relative aspect-[5/4] sm:aspect-[4/5] lg:aspect-[3/4] group">
 
               <img
                 src={kebabHeroImg}
                 alt="Sandwich kebab Devran Kebab à Lons-le-Saunier"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                width={1080}
+                height={1440}
                 loading="eager"
                 fetchPriority="high"
+                decoding="async"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
 
             </div>
 
-          </motion.div>
+          </div>
 
 
           {/* DESCRIPTION ET BOUTONS */}
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15 }}
-            className="lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:self-start"
-          >
+          <div className="lg:col-span-8 lg:col-start-1 lg:row-start-2 lg:self-start">
 
-            {/* Description */}
+            {/* DESCRIPTION */}
 
-            <p className="text-base sm:text-lg lg:text-xl text-gray-500 mb-6 lg:mb-10 max-w-xl font-medium leading-relaxed">
+            <p className="text-base sm:text-lg lg:text-xl text-gray-600 mb-6 lg:mb-10 max-w-xl font-medium leading-relaxed">
 
               Le vrai kebab 100% veau à Lons-le-Saunier.
               Des ingrédients frais, une viande d'exception
@@ -156,7 +169,7 @@ const Hero: React.FC = () => {
             </p>
 
 
-            {/* Boutons */}
+            {/* BOUTONS */}
 
             <div className="flex flex-col sm:flex-row gap-3 lg:gap-4">
 
@@ -165,12 +178,14 @@ const Hero: React.FC = () => {
                 className="btn-primary w-full sm:w-auto px-5 lg:px-8 py-4 lg:py-5 text-base lg:text-lg flex items-center justify-center gap-3 active:scale-95 hover:scale-[1.02] transition-all"
               >
 
-                <Phone size={20} />
+                <Phone
+                  size={20}
+                  aria-hidden="true"
+                />
 
                 Commander par téléphone
 
               </a>
-
 
               <button
                 type="button"
@@ -180,17 +195,20 @@ const Hero: React.FC = () => {
 
                 Découvrir notre carte
 
-                <ArrowDown size={20} />
+                <ArrowDown
+                  size={20}
+                  aria-hidden="true"
+                />
 
               </button>
 
             </div>
 
 
-            {/* Localisation */}
+            {/* LOCALISATION */}
 
             <a
-              href="https://www.google.com/maps/search/?api=1&query=Devran+Kebab+20+Rue+Georges+Trouillot+Lons-le-Saunier"
+              href={GOOGLE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 mt-6 lg:mt-8 group"
@@ -199,6 +217,7 @@ const Hero: React.FC = () => {
               <MapPin
                 size={23}
                 className="text-brand-red shrink-0"
+                aria-hidden="true"
               />
 
               <div className="flex flex-col">
@@ -209,7 +228,7 @@ const Hero: React.FC = () => {
 
                 </span>
 
-                <span className="text-[10px] sm:text-xs text-gray-500 font-bold uppercase tracking-widest">
+                <span className="text-[10px] sm:text-xs text-gray-600 font-bold uppercase tracking-widest">
 
                   20 Rue Georges Trouillot
 
@@ -220,83 +239,106 @@ const Hero: React.FC = () => {
             </a>
 
 
-            {/* Engagements qualité */}
+            {/* ENGAGEMENTS QUALITÉ */}
 
             <div className="mt-8 lg:mt-12 grid grid-cols-3 gap-2 sm:gap-5 lg:gap-8">
 
-              {/* 100% Veau */}
+              {/* 100% VEAU */}
 
               <div className="border-l-[3px] lg:border-l-4 border-brand-red pl-2 lg:pl-4">
 
-                <h4 className="font-display text-base sm:text-xl lg:text-2xl">
+                <p className="font-display text-base sm:text-xl lg:text-2xl">
+
                   100% Veau
-                </h4>
 
-                <p className="mt-1 text-[9px] sm:text-[10px] lg:text-xs text-gray-500 uppercase font-black tracking-wide">
+                </p>
+
+                <p className="mt-1 text-[9px] sm:text-[10px] lg:text-xs text-gray-600 uppercase font-black tracking-wide">
+
                   Origine Bouchère
+
                 </p>
 
               </div>
 
 
-              {/* Fait Maison */}
+              {/* FAIT MAISON */}
 
               <div className="border-l-[3px] lg:border-l-4 border-brand-red pl-2 lg:pl-4">
 
-                <h4 className="font-display text-base sm:text-xl lg:text-2xl">
+                <p className="font-display text-base sm:text-xl lg:text-2xl">
+
                   Fait Maison
-                </h4>
 
-                <p className="mt-1 text-[9px] sm:text-[10px] lg:text-xs text-gray-500 uppercase font-black tracking-wide">
+                </p>
+
+                <p className="mt-1 text-[9px] sm:text-[10px] lg:text-xs text-gray-600 uppercase font-black tracking-wide">
+
                   Recette Tradition
+
                 </p>
 
               </div>
 
 
-              {/* Thé offert */}
+              {/* THÉ OFFERT */}
 
               <div className="border-l-[3px] lg:border-l-4 border-brand-red pl-2 lg:pl-4">
 
-                <h4 className="font-display text-base sm:text-xl lg:text-2xl">
-                  Thé Offert
-                </h4>
+                <p className="font-display text-base sm:text-xl lg:text-2xl">
 
-                <p className="mt-1 text-[9px] sm:text-[10px] lg:text-xs text-gray-500 uppercase font-black tracking-wide">
+                  Thé Offert
+
+                </p>
+
+                <p className="mt-1 text-[9px] sm:text-[10px] lg:text-xs text-gray-600 uppercase font-black tracking-wide">
+
                   Accueil Turc
+
                 </p>
 
               </div>
 
             </div>
 
-          </motion.div>
+          </div>
 
         </div>
 
       </div>
 
 
-      {/* Signature ordinateur */}
+      {/* SIGNATURE ORDINATEUR */}
 
-      <div className="absolute bottom-8 left-10 hidden lg:flex items-center gap-3 opacity-20 select-none">
+      <div
+        className="absolute bottom-8 left-10 hidden lg:flex items-center gap-3 opacity-20 select-none"
+        aria-hidden="true"
+      >
 
         <span className="font-display text-4xl tracking-tighter">
+
           DEVRAN KEBAB
+
         </span>
 
         <span className="font-display text-2xl px-1 text-brand-black">
-          -
+
+          ·
+
         </span>
 
         <span className="font-display text-4xl tracking-tighter">
+
           ORIGINE FRANCE
+
         </span>
 
       </div>
 
     </section>
+
   );
+
 };
 
 export default Hero;
