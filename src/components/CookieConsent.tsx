@@ -135,9 +135,9 @@ const CookieConsent: React.FC = () => {
 
         <div
           className="fixed bottom-[calc(100px+env(safe-area-inset-bottom))] left-3 right-3 md:left-auto md:right-6 md:bottom-6 md:w-[440px] z-[120]"
-        role="region"
-        aria-label="Préférences de confidentialité"
-      >
+          role="region"
+          aria-labelledby="cookie-consent-title"
+        >
 
           <div className="bg-white border border-gray-200 rounded-[1.5rem] shadow-2xl p-5 md:p-6">
 
@@ -145,21 +145,27 @@ const CookieConsent: React.FC = () => {
 
             <div className="flex items-start gap-3">
 
-              <div className="w-11 h-11 shrink-0 rounded-xl bg-red-50 text-brand-red flex items-center justify-center">
+              <div className="w-11 h-11 shrink-0 rounded-xl bg-red-50 text-rose-700 flex items-center justify-center">
 
-                <Cookie size={24} />
+                <Cookie
+                  size={24}
+                  aria-hidden="true"
+                />
 
               </div>
 
               <div className="flex-1">
 
-                <h2 className="font-black text-brand-black text-base">
+                <h2
+                  id="cookie-consent-title"
+                  className="font-black text-brand-black text-base"
+                >
 
                   Votre confidentialité
 
                 </h2>
 
-                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-red">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700">
 
                   DEVRAN KEBAB
 
@@ -173,10 +179,13 @@ const CookieConsent: React.FC = () => {
                   type="button"
                   onClick={() => setVisible(false)}
                   aria-label="Fermer les préférences"
-                  className="text-gray-400 p-2"
+                  className="text-gray-600 hover:text-brand-black p-2 transition-colors"
                 >
 
-                  <X size={20} />
+                  <X
+                    size={20}
+                    aria-hidden="true"
+                  />
 
                 </button>
 
@@ -202,7 +211,7 @@ const CookieConsent: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleConsent('refused')}
-                className="bg-brand-black text-white rounded-xl px-3 py-3 text-sm font-bold hover:opacity-90 transition-opacity"
+                className="bg-brand-black text-white rounded-xl px-3 py-3 text-sm font-bold hover:bg-gray-800 transition-colors"
               >
 
                 Refuser
@@ -212,7 +221,7 @@ const CookieConsent: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleConsent('accepted')}
-                className="bg-brand-red text-white rounded-xl px-3 py-3 text-sm font-bold hover:opacity-90 transition-opacity"
+                className="bg-brand-red text-white rounded-xl px-3 py-3 text-sm font-bold hover:bg-rose-700 transition-colors"
               >
 
                 Accepter
@@ -229,7 +238,8 @@ const CookieConsent: React.FC = () => {
                 setShowDetails(previous => !previous)
               }
               aria-expanded={showDetails}
-              className="block mx-auto mt-4 text-xs text-gray-500 underline underline-offset-2"
+              aria-controls="cookie-consent-details"
+              className="block mx-auto mt-4 text-xs text-gray-600 hover:text-brand-black underline underline-offset-2 transition-colors"
             >
 
               {showDetails
@@ -239,78 +249,84 @@ const CookieConsent: React.FC = () => {
 
             </button>
 
-            {showDetails && (
+            <div
+              id="cookie-consent-details"
+              hidden={!showDetails}
+              className="mt-4 max-h-[35vh] overflow-y-auto bg-gray-50 rounded-xl p-4 text-xs text-gray-600 leading-relaxed space-y-3"
+            >
 
-              <div className="mt-4 max-h-[35vh] overflow-y-auto bg-gray-50 rounded-xl p-4 text-xs text-gray-600 leading-relaxed space-y-3">
+              <p className="font-bold text-brand-black">
 
-                <p className="font-bold text-brand-black">
+                Stockage nécessaire
 
-                  Stockage nécessaire
+              </p>
 
-                </p>
+              <p>
 
-                <p>
+                Le site utilise un stockage local pour
+                conserver votre panier et vos préférences.
+                Ces fonctionnalités restent disponibles
+                même si vous refusez les statistiques.
 
-                  Le site utilise un stockage local pour
-                  conserver votre panier et vos préférences.
-                  Ces fonctionnalités restent disponibles
-                  même si vous refusez les statistiques.
+              </p>
 
-                </p>
+              <p className="font-bold text-brand-black">
 
-                <p className="font-bold text-brand-black">
+                Mesure d'audience facultative
 
-                  Mesure d'audience facultative
+              </p>
 
-                </p>
+              <p>
 
-                <p>
+                Google Analytics mesure les visites,
+                les appareils utilisés et certaines
+                interactions avec le site.
 
-                  Google Analytics mesure les visites,
-                  les appareils utilisés et certaines
-                  interactions avec le site.
+                Ce service est activé uniquement
+                avec votre accord. Les données de
+                navigation sont traitées par Google.
 
-                  Ce service est activé uniquement
-                  avec votre accord. Les données de
-                  navigation sont traitées par Google.
+              </p>
 
-                </p>
+              <p>
 
-                <p>
+                Votre choix est conservé pendant
+                six mois environ. Vous pouvez le modifier
+                à tout moment depuis le lien
+                « Gestion des cookies »
+                situé en bas du site.
 
-                  Votre choix est conservé pendant
-                  six mois environ. Vous pouvez le modifier
-                  à tout moment depuis le lien
-                  « Préférences de confidentialité »
-                  situé en bas du site.
+              </p>
 
-                </p>
+              <p>
 
-                <p>
+                Le refus n'empêche pas la consultation
+                de la carte ni l'utilisation du panier.
 
-                  Le refus n'empêche pas la consultation
-                  de la carte ni l'utilisation du panier.
+              </p>
 
-                </p>
+              <a
+                href="https://policies.google.com/privacy?hl=fr"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-rose-700 underline font-bold"
+              >
 
-                <a
-                  href="https://policies.google.com/privacy?hl=fr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-brand-red underline font-bold"
-                >
+                Politique de confidentialité de Google
 
-                  Politique de confidentialité de Google
+              </a>
 
-                </a>
+            </div>
 
-              </div>
+            {/* RAPPEL DE CONFIDENTIALITÉ */}
 
-            )}
+            <div className="mt-4 pt-3 border-t border-gray-100 flex justify-center items-center gap-2 text-[10px] text-gray-600">
 
-            <div className="mt-4 pt-3 border-t border-gray-100 flex justify-center items-center gap-2 text-[10px] text-gray-400">
-
-              <ShieldCheck size={14} />
+              <ShieldCheck
+                size={14}
+                aria-hidden="true"
+                className="shrink-0"
+              />
 
               Votre choix reste modifiable à tout moment.
 
