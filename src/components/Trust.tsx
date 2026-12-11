@@ -11,6 +11,9 @@ import {
 const GOOGLE_URL =
   'https://www.google.com/maps/search/?api=1&query=Devran+Kebab+20+Rue+Georges+Trouillot+Lons-le-Saunier';
 
+const GOOGLE_REVIEW_URL =
+  'https://g.page/r/CQFysekwAdeKEAE/review';
+
 const Trust: React.FC = () => {
 
   const rating = 4.7;
@@ -22,7 +25,7 @@ const Trust: React.FC = () => {
       className="relative py-16 md:py-32 bg-white overflow-hidden scroll-mt-36"
     >
 
-      {/* Décoration de fond */}
+      {/* DÉCORATION DE FOND */}
 
       <div
         className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-red-50 blur-3xl opacity-60 pointer-events-none"
@@ -100,7 +103,7 @@ const Trust: React.FC = () => {
 
                 <span className="font-display text-[90px] md:text-[120px] leading-none">
 
-                  4,7
+                  {rating.toLocaleString('fr-FR')}
 
                 </span>
 
@@ -116,7 +119,7 @@ const Trust: React.FC = () => {
 
               <div
                 className="flex gap-2 mt-5 mb-6"
-                aria-label="Note de 4,7 étoiles sur 5"
+                aria-label={`Note de ${rating.toLocaleString('fr-FR')} étoiles sur 5`}
               >
 
                 {[0, 1, 2, 3, 4].map(index => {
@@ -227,9 +230,10 @@ const Trust: React.FC = () => {
             </p>
 
             <a
-              href={GOOGLE_URL}
+              href={GOOGLE_REVIEW_URL}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Déposer un avis Google sur Devran Kebab"
               className="mt-8 bg-brand-red text-white px-6 py-5 rounded-xl font-black flex items-center justify-center gap-3 w-full sm:w-fit hover:opacity-90 active:scale-95 transition-all"
             >
 
