@@ -1,17 +1,23 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+
 import {
   Instagram as InstagramIcon,
   ArrowUpRight,
   MapPin
 } from 'lucide-react';
 
-import logoHeader from '../logo-header.jpeg';
+import logoHeader from '../logo-header.webp';
 
 const INSTAGRAM_URL =
   'https://www.instagram.com/devran.kebab/';
 
 const Instagram: React.FC = () => {
+
+  const reduceMotion = useReducedMotion();
+
+  const [profileImage, setProfileImage] =
+    useState('/instagram-profile.jpg');
 
   return (
 
@@ -23,10 +29,16 @@ const Instagram: React.FC = () => {
       <div className="max-w-7xl mx-auto px-5 lg:px-4">
 
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={
+            reduceMotion
+              ? false
+              : { opacity: 0, y: 25 }
+          }
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.6
+          }}
           className="relative bg-brand-black text-white rounded-[2rem] md:rounded-[3rem] p-7 md:p-12 overflow-hidden"
         >
 
@@ -53,7 +65,8 @@ const Instagram: React.FC = () => {
 
                 <InstagramIcon
                   size={15}
-                  className="text-brand-red"
+                  className="text-red-400"
+                  aria-hidden="true"
                 />
 
                 Notre communauté
@@ -63,9 +76,10 @@ const Instagram: React.FC = () => {
               <h2 className="font-display text-[clamp(36px,5vw,65px)] leading-[0.95] tracking-tight">
 
                 RETROUVEZ-NOUS
+
                 <br />
 
-                <span className="text-brand-red">
+                <span className="text-red-400">
 
                   SUR INSTAGRAM.
 
@@ -91,7 +105,7 @@ const Instagram: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Voir le profil Instagram devran.kebab"
-              className="lg:col-span-5 block bg-white text-brand-black rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-7 shadow-2xl group hover:-translate-y-1 transition-transform duration-300"
+              className="lg:col-span-5 block bg-white text-brand-black rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-7 shadow-2xl group motion-safe:hover:-translate-y-1 motion-safe:transition-transform duration-300"
             >
 
               {/* EN-TÊTE INSTAGRAM */}
@@ -100,7 +114,10 @@ const Instagram: React.FC = () => {
 
                 <div className="flex items-center gap-2">
 
-                  <InstagramIcon size={23} />
+                  <InstagramIcon
+                    size={23}
+                    aria-hidden="true"
+                  />
 
                   <span className="font-bold text-lg tracking-tight">
 
@@ -112,7 +129,8 @@ const Instagram: React.FC = () => {
 
                 <ArrowUpRight
                   size={22}
-                  className="text-gray-400 group-hover:text-brand-red transition-colors"
+                  className="text-gray-600 group-hover:text-brand-red transition-colors"
+                  aria-hidden="true"
                 />
 
               </div>
@@ -132,12 +150,20 @@ const Instagram: React.FC = () => {
                   <div className="w-full h-full rounded-full bg-white p-[3px]">
 
                     <img
-                      src="/instagram-profile.jpg"
+                      src={profileImage}
                       alt="Photo de profil Devran Kebab"
+                      width={96}
+                      height={96}
                       loading="lazy"
-                      onError={event => {
-                        event.currentTarget.onerror = null;
-                        event.currentTarget.src = logoHeader;
+                      decoding="async"
+                      onError={() => {
+
+                        if (profileImage !== logoHeader) {
+
+                          setProfileImage(logoHeader);
+
+                        }
+
                       }}
                       className="w-full h-full rounded-full object-cover bg-white"
                     />
@@ -160,7 +186,7 @@ const Instagram: React.FC = () => {
 
                   </p>
 
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-600 mt-1">
 
                     Restaurant
 
@@ -176,7 +202,7 @@ const Instagram: React.FC = () => {
 
                 <p className="font-bold">
 
-                  🔥 Devran Kebab – Lons-le-Saunier
+                  🔥 Devran Kebab · Lons-le-Saunier
 
                 </p>
 
@@ -202,11 +228,12 @@ const Instagram: React.FC = () => {
 
               {/* LOCALISATION */}
 
-              <div className="flex items-center gap-2 mt-5 text-gray-500 text-xs font-medium">
+              <div className="flex items-center gap-2 mt-5 text-gray-600 text-xs font-medium">
 
                 <MapPin
                   size={15}
                   className="text-brand-red"
+                  aria-hidden="true"
                 />
 
                 Lons-le-Saunier, France
@@ -217,11 +244,17 @@ const Instagram: React.FC = () => {
 
               <div className="mt-6 w-full bg-brand-red text-white rounded-xl py-4 px-3 flex items-center justify-center gap-3 font-black text-sm group-hover:bg-brand-black transition-colors duration-300">
 
-                <InstagramIcon size={20} />
+                <InstagramIcon
+                  size={20}
+                  aria-hidden="true"
+                />
 
                 Voir le profil Instagram
 
-                <ArrowUpRight size={18} />
+                <ArrowUpRight
+                  size={18}
+                  aria-hidden="true"
+                />
 
               </div>
 
