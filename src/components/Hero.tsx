@@ -161,7 +161,7 @@ const Hero: React.FC = () => {
             >
 
               <div className="text-brand-red font-black text-3xl lg:text-4xl mb-2">
-                4.8/5
+                4.7/5
               </div>
 
               <div className="text-yellow-400 flex justify-center gap-1 mb-2">
