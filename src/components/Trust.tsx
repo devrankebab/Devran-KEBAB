@@ -1,43 +1,291 @@
 import React from 'react';
-import { Star, Quote } from 'lucide-react';
+import { motion } from 'motion/react';
+import {
+  Star,
+  ArrowUpRight,
+  MessageSquare,
+  Heart,
+  Quote
+} from 'lucide-react';
+
+const GOOGLE_URL =
+  'https://www.google.com/maps/search/?api=1&query=Devran+Kebab+20+Rue+Georges+Trouillot+Lons-le-Saunier';
 
 const Trust: React.FC = () => {
-  const reviews = [
-    { name: "Marc A.", text: "Le meilleur kebab du Jura sans aucun doute. On sent que la viande est de qualité et le pain maison change tout.", stars: 5 },
-    { name: "Julie P.", text: "Accueil au top et portions très généreuses. Mention spéciale pour la sauce blanche maison !", stars: 5 },
-    { name: "Rachid B.", text: "Un vrai régal, propre et rapide. Le goût du veau est authentique.", stars: 4 }
-  ];
+
+  const rating = 4.7;
 
   return (
-    <section className="py-32 bg-white">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8 text-center md:text-left">
-          <div className="max-w-2xl">
-            <div className="text-brand-red font-black text-6xl font-display mb-2">4.8/5 ★</div>
-            <h2 className="text-4xl md:text-6xl font-display leading-tight">Des centaines de clients <span className="text-brand-red">satisfaits</span></h2>
+
+    <section
+      id="avis"
+      className="relative py-16 md:py-32 bg-white overflow-hidden scroll-mt-36"
+    >
+
+      {/* Décoration de fond */}
+
+      <div
+        className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-red-50 blur-3xl opacity-60 pointer-events-none"
+        aria-hidden="true"
+      />
+
+      <div className="max-w-7xl mx-auto px-5 lg:px-4 relative">
+
+        {/* EN-TÊTE */}
+
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="max-w-3xl mb-10 md:mb-16"
+        >
+
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-red-100 text-brand-red rounded-full text-[10px] font-black uppercase tracking-widest mb-6">
+
+            <Heart size={13} />
+
+            Votre confiance, notre fierté
+
           </div>
-          <div className="text-gray-400 font-black uppercase tracking-[0.2em] text-xs">Avis vérifiés Google</div>
+
+          <h2 className="font-display text-[clamp(42px,6vw,80px)] leading-[0.95] text-brand-black">
+
+            MERCI POUR
+            <br />
+
+            <span className="text-brand-red">
+              VOTRE CONFIANCE.
+            </span>
+
+          </h2>
+
+          <p className="text-gray-500 text-base md:text-lg font-medium leading-relaxed mt-6 max-w-xl">
+
+            Votre satisfaction est notre plus belle récompense.
+            Merci à tous ceux qui partagent leur expérience
+            chez Devran Kebab.
+
+          </p>
+
+        </motion.div>
+
+
+        {/* NOTE GOOGLE */}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+          <motion.div
+            initial={{ opacity: 0, y: 25 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="lg:col-span-5 bg-brand-black text-white rounded-[2rem] md:rounded-[2.5rem] p-8 md:p-12 relative overflow-hidden"
+          >
+
+            <Quote
+              size={160}
+              className="absolute -right-8 -bottom-8 text-white opacity-5 pointer-events-none"
+            />
+
+            <div className="relative">
+
+              <span className="text-xs font-black uppercase tracking-[0.2em] text-gray-400">
+
+                Notre note Google
+
+              </span>
+
+              <div className="flex items-end gap-3 mt-4">
+
+                <span className="font-display text-[90px] md:text-[120px] leading-none">
+
+                  4,7
+
+                </span>
+
+                <span className="text-gray-400 font-display text-4xl mb-2">
+
+                  /5
+
+                </span>
+
+              </div>
+
+              {/* ÉTOILES PROPORTIONNELLES */}
+
+              <div
+                className="flex gap-2 mt-5 mb-6"
+                aria-label="Note de 4,7 étoiles sur 5"
+              >
+
+                {[0, 1, 2, 3, 4].map(index => {
+
+                  const fill = Math.max(
+                    0,
+                    Math.min(1, rating - index)
+                  ) * 100;
+
+                  return (
+
+                    <div
+                      key={index}
+                      className="relative w-7 h-7 md:w-8 md:h-8"
+                      aria-hidden="true"
+                    >
+
+                      <Star
+                        className="w-full h-full text-gray-600"
+                        fill="currentColor"
+                        strokeWidth={0}
+                      />
+
+                      <div
+                        className="absolute inset-0 overflow-hidden"
+                        style={{ width: `${fill}%` }}
+                      >
+
+                        <Star
+                          className="w-7 h-7 md:w-8 md:h-8 max-w-none text-yellow-400"
+                          fill="currentColor"
+                          strokeWidth={0}
+                        />
+
+                      </div>
+
+                    </div>
+
+                  );
+
+                })}
+
+              </div>
+
+              <p className="text-sm text-gray-300 leading-relaxed">
+
+                Retrouvez les expériences de nos clients
+                directement sur notre fiche Google.
+
+              </p>
+
+              <a
+                href={GOOGLE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-8 w-full flex items-center justify-between gap-3 bg-white text-brand-black px-5 py-4 rounded-xl font-black text-sm hover:bg-gray-100 transition-colors"
+              >
+
+                Consulter tous les avis
+
+                <ArrowUpRight size={20} />
+
+              </a>
+
+            </div>
+
+          </motion.div>
+
+
+          {/* INVITATION À LAISSER UN AVIS */}
+
+          <motion.div
+            initial={{ opacity: 0, y: 25 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.15 }}
+            className="lg:col-span-7 bg-brand-gray border border-gray-100 rounded-[2rem] md:rounded-[2.5rem] p-8 md:p-12 flex flex-col justify-center"
+          >
+
+            <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center text-brand-red mb-6">
+
+              <MessageSquare size={30} />
+
+            </div>
+
+            <span className="text-brand-red text-xs font-black uppercase tracking-widest mb-3">
+
+              Votre expérience compte
+
+            </span>
+
+            <h3 className="font-display text-4xl md:text-5xl leading-tight">
+
+              VOUS AVEZ MANGÉ
+              <br />
+
+              CHEZ NOUS ?
+
+            </h3>
+
+            <p className="text-gray-500 font-medium leading-relaxed mt-5 max-w-lg">
+
+              Que vous soyez un habitué ou que ce soit votre
+              première visite, votre avis nous aide à continuer
+              de nous améliorer et à faire découvrir notre
+              restaurant.
+
+            </p>
+
+            <a
+              href={GOOGLE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 bg-brand-red text-white px-6 py-5 rounded-xl font-black flex items-center justify-center gap-3 w-full sm:w-fit hover:opacity-90 active:scale-95 transition-all"
+            >
+
+              <Star size={21} />
+
+              Donner votre avis
+
+              <ArrowUpRight size={18} />
+
+            </a>
+
+            <p className="text-xs text-gray-400 font-medium mt-4">
+
+              Partagez votre expérience sur notre fiche Google.
+
+            </p>
+
+          </motion.div>
+
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {reviews.map((review, i) => (
-            <div key={i} className="bg-brand-gray p-10 rounded-[2.5rem] flex flex-col items-start gap-4 hover:border-brand-red border-2 border-transparent transition-all h-full relative group">
-              <div className="flex gap-0.5 text-brand-red">
-                {[...Array(review.stars)].map((_, j) => <Star key={j} fill="currentColor" size={12} />)}
-              </div>
-              <p className="text-gray-600 font-bold leading-relaxed flex-grow text-lg">"{review.text}"</p>
-              <div className="flex items-center gap-3 mt-4">
-                <div className="w-10 h-10 bg-brand-black rounded-full flex items-center justify-center text-white font-display text-sm">
-                  {review.name.charAt(0)}
-                </div>
-                <span className="font-display text-xl">{review.name}</span>
-              </div>
-            </div>
-          ))}
-        </div>
+
+        {/* SIGNATURE DE MARQUE */}
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+          className="mt-12 md:mt-16 flex flex-wrap items-center justify-center gap-3 text-center"
+        >
+
+          <div className="hidden sm:block h-px w-16 bg-gray-200" />
+
+          <span className="font-display text-xl md:text-3xl tracking-tight">
+
+            LA VIE EST BELLE CHEZ DEVRAN KEBAB
+
+          </span>
+
+          <Heart
+            size={24}
+            className="text-brand-red"
+            fill="currentColor"
+          />
+
+          <div className="hidden sm:block h-px w-16 bg-gray-200" />
+
+        </motion.div>
+
       </div>
+
     </section>
+
   );
+
 };
 
 export default Trust;
