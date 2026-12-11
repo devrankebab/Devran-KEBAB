@@ -9,7 +9,7 @@ import {
   Mail
 } from 'lucide-react';
 
-import logoHeader from '../logo-header.jpeg';
+import logoHeader from '../logo-header.webp';
 
 import LegalModal, {
   type LegalPage
@@ -34,13 +34,21 @@ const Footer: React.FC = () => {
   const [legalPage, setLegalPage] =
     useState<LegalPage | null>(null);
 
+  // NAVIGATION ET PRÉFÉRENCES D'ANIMATION
+
   const scrollTo = (id: string) => {
+
+    const behavior: ScrollBehavior = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+      ? 'auto'
+      : 'smooth';
 
     if (id === 'accueil') {
 
       window.scrollTo({
         top: 0,
-        behavior: 'smooth'
+        behavior
       });
 
       return;
@@ -59,7 +67,7 @@ const Footer: React.FC = () => {
           element.getBoundingClientRect().top +
           window.scrollY -
           offset,
-        behavior: 'smooth'
+        behavior
       });
 
     }
@@ -109,13 +117,16 @@ const Footer: React.FC = () => {
                 <img
                   src={logoHeader}
                   alt="Devran Kebab"
+                  width={1655}
+                  height={724}
                   loading="lazy"
+                  decoding="async"
                   className="h-16 md:h-20 w-auto object-contain rounded-xl"
                 />
 
               </button>
 
-              <p className="text-gray-400 text-sm font-medium leading-relaxed mt-5 max-w-sm">
+              <p className="text-gray-300 text-sm font-medium leading-relaxed mt-5 max-w-sm">
 
                 Votre restaurant de kebab traditionnel
                 à Lons-le-Saunier. Retrouvez le goût,
@@ -136,7 +147,10 @@ const Footer: React.FC = () => {
 
                 <div className="w-12 h-12 bg-white/10 border border-white/10 rounded-xl flex items-center justify-center group-hover:bg-brand-red group-hover:border-brand-red transition-colors">
 
-                  <Instagram size={23} />
+                  <Instagram
+                    size={23}
+                    aria-hidden="true"
+                  />
 
                 </div>
 
@@ -148,7 +162,7 @@ const Footer: React.FC = () => {
 
                   </span>
 
-                  <span className="text-gray-400 text-xs">
+                  <span className="text-gray-300 text-xs">
 
                     Retrouvez-nous sur Instagram
 
@@ -164,13 +178,16 @@ const Footer: React.FC = () => {
 
             <div className="lg:col-span-3">
 
-              <h3 className="font-display text-2xl mb-5">
+              <h2 className="font-display text-2xl mb-5">
 
                 Navigation
 
-              </h3>
+              </h2>
 
-              <div className="w-8 h-[3px] bg-brand-red mb-6" />
+              <div
+                className="w-8 h-[3px] bg-brand-red mb-6"
+                aria-hidden="true"
+              />
 
               <nav
                 aria-label="Navigation du pied de page"
@@ -183,7 +200,7 @@ const Footer: React.FC = () => {
                     key={link.id}
                     type="button"
                     onClick={() => scrollTo(link.id)}
-                    className="text-gray-400 text-sm font-medium hover:text-white transition-colors flex items-center gap-2 group text-left"
+                    className="text-gray-300 text-sm font-medium hover:text-white transition-colors flex items-center gap-2 group text-left"
                   >
 
                     <span>{link.label}</span>
@@ -206,13 +223,16 @@ const Footer: React.FC = () => {
 
             <div className="lg:col-span-4 min-w-0">
 
-              <h3 className="font-display text-2xl mb-5">
+              <h2 className="font-display text-2xl mb-5">
 
                 Contact
 
-              </h3>
+              </h2>
 
-              <div className="w-8 h-[3px] bg-brand-red mb-6" />
+              <div
+                className="w-8 h-[3px] bg-brand-red mb-6"
+                aria-hidden="true"
+              />
 
               <div className="space-y-5">
 
@@ -225,18 +245,19 @@ const Footer: React.FC = () => {
 
                   <MapPin
                     size={21}
-                    className="text-brand-red shrink-0"
+                    className="text-red-400 shrink-0"
+                    aria-hidden="true"
                   />
 
                   <div>
 
-                    <p className="text-sm font-bold group-hover:text-brand-red transition-colors">
+                    <p className="text-sm font-bold group-hover:text-red-400 transition-colors">
 
                       {LEGAL.address}
 
                     </p>
 
-                    <p className="text-gray-400 text-sm mt-1">
+                    <p className="text-gray-300 text-sm mt-1">
 
                       {LEGAL.postalCode} {LEGAL.city}
 
@@ -246,14 +267,17 @@ const Footer: React.FC = () => {
 
                 </a>
 
+                {/* TÉLÉPHONE FIXE */}
+
                 <a
                   href="tel:0384860875"
-                  className="flex items-center gap-3 hover:text-brand-red transition-colors"
+                  className="flex items-center gap-3 hover:text-red-400 transition-colors"
                 >
 
                   <Phone
                     size={20}
-                    className="text-brand-red shrink-0"
+                    className="text-red-400 shrink-0"
+                    aria-hidden="true"
                   />
 
                   <span className="text-sm font-bold">
@@ -264,14 +288,17 @@ const Footer: React.FC = () => {
 
                 </a>
 
+                {/* TÉLÉPHONE MOBILE */}
+
                 <a
                   href="tel:0610915963"
-                  className="flex items-center gap-3 hover:text-brand-red transition-colors"
+                  className="flex items-center gap-3 hover:text-red-400 transition-colors"
                 >
 
                   <Phone
                     size={20}
-                    className="text-brand-red shrink-0"
+                    className="text-red-400 shrink-0"
+                    aria-hidden="true"
                   />
 
                   <span className="text-sm font-bold">
@@ -286,12 +313,13 @@ const Footer: React.FC = () => {
 
                 <a
                   href={`mailto:${LEGAL.email}`}
-                  className="flex items-center gap-3 hover:text-brand-red transition-colors"
+                  className="flex items-center gap-3 hover:text-red-400 transition-colors"
                 >
 
                   <Mail
                     size={20}
-                    className="text-brand-red shrink-0"
+                    className="text-red-400 shrink-0"
+                    aria-hidden="true"
                   />
 
                   <span className="text-sm font-bold break-all">
@@ -311,7 +339,10 @@ const Footer: React.FC = () => {
                 className="mt-7 bg-brand-red text-white px-6 py-4 rounded-xl font-black text-sm flex items-center justify-center gap-3 w-full sm:w-fit hover:opacity-90 active:scale-95 transition-all"
               >
 
-                <Phone size={18} />
+                <Phone
+                  size={18}
+                  aria-hidden="true"
+                />
 
                 Commander par téléphone
 
@@ -327,7 +358,7 @@ const Footer: React.FC = () => {
 
             <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
 
-              <p className="text-gray-500 text-xs font-medium text-center sm:text-left">
+              <p className="text-gray-400 text-xs font-medium text-center sm:text-left">
 
                 © {year} Devran Kebab.
                 Tous droits réservés.
@@ -337,7 +368,7 @@ const Footer: React.FC = () => {
               <button
                 type="button"
                 onClick={() => scrollTo('accueil')}
-                className="flex items-center gap-3 text-gray-400 hover:text-white transition-colors"
+                className="flex items-center gap-3 text-gray-300 hover:text-white transition-colors"
                 aria-label="Retour en haut de page"
               >
 
@@ -349,7 +380,10 @@ const Footer: React.FC = () => {
 
                 <span className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center">
 
-                  <ArrowUp size={19} />
+                  <ArrowUp
+                    size={19}
+                    aria-hidden="true"
+                  />
 
                 </span>
 
@@ -361,7 +395,7 @@ const Footer: React.FC = () => {
 
             <nav
               aria-label="Informations légales et confidentialité"
-              className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-3 mt-6 text-xs text-gray-400"
+              className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-3 mt-6 text-xs text-gray-300"
             >
 
               <button
@@ -375,7 +409,7 @@ const Footer: React.FC = () => {
               </button>
 
               <span
-                className="text-gray-600"
+                className="text-gray-400"
                 aria-hidden="true"
               >
 
@@ -394,7 +428,7 @@ const Footer: React.FC = () => {
               </button>
 
               <span
-                className="text-gray-600"
+                className="text-gray-400"
                 aria-hidden="true"
               >
 
