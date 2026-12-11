@@ -11,8 +11,11 @@ import {
   ShoppingBag,
   Trash2,
   Copy,
-  Check
+  Check,
+  UtensilsCrossed
 } from 'lucide-react';
+
+type OrderMode = 'sur-place' | 'emporter';
 
 type CartItem = {
   key: string;
@@ -23,6 +26,12 @@ type CartItem = {
 };
 
 const STORAGE_KEY = 'devran-kebab-cart';
+const MODE_KEY = 'devran-kebab-order-mode';
+const NOTE_KEY = 'devran-kebab-order-note';
+
+const allProducts = MENU.flatMap(group => group.items);
+
+// FORMATAGE DES PRIX
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('fr-FR', {
@@ -32,7 +41,9 @@ const formatPrice = (price: number) =>
 
 const parsePrice = (price: string): number | null => {
 
-  if (price.trim().toUpperCase() === 'OFFERT') return 0;
+  if (price.trim().toUpperCase() === 'OFFERT') {
+    return 0;
+  }
 
   const match = price.trim().match(
     /^(\d+)(?:[,.](\d{1,2}))?\s*€$/
@@ -45,11 +56,92 @@ const parsePrice = (price: string): number | null => {
 
 };
 
+// TARIF SELON LE MODE DE CONSOMMATION
+
+const getProductPrice = (
+  rawPrice: string,
+  mode: OrderMode
+): number | null => {
+
+  const prices = rawPrice.split('/').map(parsePrice);
+
+  if (prices.length === 2) {
+    return mode === 'sur-place'
+      ? prices[0]
+      : prices[1];
+  }
+
+  return prices.length === 1 ? prices[0] : null;
+
+};
+
+// RECHERCHE SANS ACCENTS
+
 const normalizeText = (text: string) =>
   text.normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
+
+// RÉCUPÉRATION DU MODE SAUVEGARDÉ
+
+const getSavedMode = (): OrderMode => {
+
+  try {
+
+    return localStorage.getItem(MODE_KEY) === 'sur-place'
+      ? 'sur-place'
+      : 'emporter';
+
+  } catch {
+
+    return 'emporter';
+
+  }
+
+};
+
+// ACTUALISATION DES TARIFS DU PANIER
+
+const refreshCart = (
+  cart: CartItem[],
+  mode: OrderMode
+): CartItem[] => {
+
+  return cart.flatMap(item => {
+
+    const productId = item.key.replace(
+      /-(place|emporter)$/,
+      ''
+    );
+
+    const product = allProducts.find(
+      product => product.id === productId
+    );
+
+    if (!product || !product.price) {
+      return [];
+    }
+
+    const currentPrice = getProductPrice(
+      product.price,
+      mode
+    );
+
+    if (currentPrice === null) {
+      return [];
+    }
+
+    return [{
+      ...item,
+      key: product.id,
+      name: product.name,
+      price: currentPrice
+    }];
+
+  });
+
+};
 
 const MenuSection: React.FC = () => {
 
@@ -57,7 +149,20 @@ const MenuSection: React.FC = () => {
   const [category, setCategory] = useState('all');
   const [cartOpen, setCartOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [generalNote, setGeneralNote] = useState('');
+
+  const [orderMode, setOrderMode] =
+    useState<OrderMode>(getSavedMode);
+
+  const [generalNote, setGeneralNote] =
+    useState(() => {
+
+      try {
+        return localStorage.getItem(NOTE_KEY) || '';
+      } catch {
+        return '';
+      }
+
+    });
 
   // RÉCUPÉRATION DU PANIER
 
@@ -70,17 +175,17 @@ const MenuSection: React.FC = () => {
 
       if (!Array.isArray(parsed)) return [];
 
-      return parsed.filter(item =>
+      const validItems = parsed.filter(item =>
         item &&
         typeof item.key === 'string' &&
         typeof item.name === 'string' &&
-        Number.isInteger(item.price) &&
-        item.price >= 0 &&
         Number.isInteger(item.quantity) &&
         item.quantity > 0 &&
         item.quantity <= 99 &&
         typeof item.note === 'string'
       );
+
+      return refreshCart(validItems, getSavedMode());
 
     } catch {
 
@@ -90,7 +195,7 @@ const MenuSection: React.FC = () => {
 
   });
 
-  // SAUVEGARDE AUTOMATIQUE DU PANIER
+  // SAUVEGARDE AUTOMATIQUE
 
   useEffect(() => {
 
@@ -101,17 +206,28 @@ const MenuSection: React.FC = () => {
         JSON.stringify(cart)
       );
 
+      localStorage.setItem(MODE_KEY, orderMode);
+      localStorage.setItem(NOTE_KEY, generalNote);
+
     } catch {
       // Le panier reste utilisable sans sauvegarde.
     }
 
     setCopied(false);
 
-  }, [cart]);
+  }, [cart, orderMode, generalNote]);
 
-  useEffect(() => {
-    setCopied(false);
-  }, [generalNote]);
+  // CHANGEMENT DU MODE DE CONSOMMATION
+
+  const changeOrderMode = (mode: OrderMode) => {
+
+    setOrderMode(mode);
+
+    setCart(previous =>
+      refreshCart(previous, mode)
+    );
+
+  };
 
   // FERMETURE DU PANIER
 
@@ -119,7 +235,8 @@ const MenuSection: React.FC = () => {
 
     if (!cartOpen) return;
 
-    const previousOverflow = document.body.style.overflow;
+    const previousOverflow =
+      document.body.style.overflow;
 
     document.body.style.overflow = 'hidden';
 
@@ -131,11 +248,15 @@ const MenuSection: React.FC = () => {
 
     };
 
-    window.addEventListener('keydown', closeOnEscape);
+    window.addEventListener(
+      'keydown',
+      closeOnEscape
+    );
 
     return () => {
 
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow =
+        previousOverflow;
 
       window.removeEventListener(
         'keydown',
@@ -169,7 +290,10 @@ const MenuSection: React.FC = () => {
           item === existing
             ? {
                 ...item,
-                quantity: Math.min(99, item.quantity + 1)
+                quantity: Math.min(
+                  99,
+                  item.quantity + 1
+                )
               }
             : item
         );
@@ -191,7 +315,7 @@ const MenuSection: React.FC = () => {
 
   };
 
-  // MODIFIER LA QUANTITÉ
+  // MODIFIER UNE QUANTITÉ
 
   const updateQuantity = (
     index: number,
@@ -224,7 +348,7 @@ const MenuSection: React.FC = () => {
 
   };
 
-  // PERSONNALISER UN PRODUIT
+  // AJOUTER DES PRÉCISIONS
 
   const updateNote = (
     index: number,
@@ -233,13 +357,15 @@ const MenuSection: React.FC = () => {
 
     setCart(previous =>
       previous.map((item, i) =>
-        i === index ? { ...item, note } : item
+        i === index
+          ? { ...item, note }
+          : item
       )
     );
 
   };
 
-  // SÉPARER UN PRODUIT
+  // PERSONNALISER UNE UNITÉ SÉPARÉMENT
 
   const separateItem = (index: number) => {
 
@@ -260,8 +386,7 @@ const MenuSection: React.FC = () => {
               },
               {
                 ...line,
-                quantity: 1,
-                note: ''
+                quantity: 1
               }
             ]
           : [line]
@@ -280,8 +405,7 @@ const MenuSection: React.FC = () => {
   );
 
   const totalItems = cart.reduce(
-    (sum, item) =>
-      sum + item.quantity,
+    (sum, item) => sum + item.quantity,
     0
   );
 
@@ -318,8 +442,6 @@ const MenuSection: React.FC = () => {
     0
   );
 
-  // RÉINITIALISER LES FILTRES
-
   const resetFilters = () => {
 
     setSearch('');
@@ -327,13 +449,19 @@ const MenuSection: React.FC = () => {
 
   };
 
-  // COPIER LA COMMANDE
+  // COPIER LE RÉCAPITULATIF
 
   const copyOrder = async () => {
 
     const text = [
 
       'MA COMMANDE - DEVRAN KEBAB',
+
+      '',
+
+      orderMode === 'sur-place'
+        ? 'Commande sur place'
+        : 'Commande à emporter',
 
       '',
 
@@ -353,7 +481,7 @@ const MenuSection: React.FC = () => {
 
       '',
 
-      'Simulation uniquement - commande à confirmer par téléphone.'
+      'Simulation uniquement. Commande à confirmer par téléphone.'
 
     ].join('\n');
 
@@ -390,27 +518,19 @@ const MenuSection: React.FC = () => {
           <div>
 
             <div className="inline-block px-3 py-1 bg-red-100 text-brand-red rounded-full text-[10px] font-black uppercase mb-4 tracking-widest">
-
               Fait Maison • 100% Veau
-
             </div>
 
             <h2 className="text-6xl md:text-8xl font-display leading-[0.85]">
-
               Notre <span className="text-brand-red">Carte</span>
-
             </h2>
 
             <p className="text-gray-500 text-sm md:text-base font-medium mt-5 max-w-lg leading-relaxed">
-
               Découvrez nos spécialités et préparez
               votre commande avant de nous appeler.
-
             </p>
 
           </div>
-
-          {/* THÉ TURC OFFERT */}
 
           <div className="self-start bg-brand-black text-white px-6 py-5 rounded-[2rem] font-display text-xl flex items-center gap-3 rotate-2">
 
@@ -427,47 +547,98 @@ const MenuSection: React.FC = () => {
 
         {/* PRÉSENTATION DU SIMULATEUR */}
 
-        <div className="bg-brand-black text-white rounded-[2rem] p-6 md:p-8 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+        <div className="bg-brand-black text-white rounded-[2rem] p-6 md:p-8 mb-8">
 
-          <div>
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
 
-            <span className="text-xs font-black uppercase tracking-widest text-red-400">
+            <div>
 
-              Préparez votre commande
+              <span className="text-xs font-black uppercase tracking-widest text-red-400">
+                Préparez votre commande
+              </span>
 
-            </span>
+              <h3 className="font-display text-3xl md:text-4xl mt-2">
+                COMPOSEZ. CALCULEZ. APPELEZ.
+              </h3>
 
-            <h3 className="font-display text-3xl md:text-4xl mt-2">
+              <p className="text-gray-300 text-sm mt-3 max-w-lg leading-relaxed">
+                Ajoutez vos produits préférés à votre panier
+                pour connaître le montant estimé de votre
+                commande avant de nous appeler.
+              </p>
 
-              COMPOSEZ. CALCULEZ. APPELEZ.
+            </div>
 
-            </h3>
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="w-full md:w-auto shrink-0 bg-brand-red text-white rounded-2xl px-6 py-4 font-black flex items-center justify-center gap-3 active:scale-95 transition-transform"
+            >
 
-            <p className="text-gray-300 text-sm mt-3 max-w-lg leading-relaxed">
+              <ShoppingBag size={22} />
 
-              Ajoutez vos produits préférés à votre panier
-              pour connaître le montant estimé de votre
-              commande avant de nous appeler.
+              Mon panier ({totalItems})
 
+            </button>
+
+          </div>
+
+          {/* MODE DE CONSOMMATION */}
+
+          <div className="mt-7 pt-6 border-t border-white/10">
+
+            <p className="text-xs font-bold text-gray-300 mb-3">
+              Comment souhaitez-vous déguster votre commande ?
+            </p>
+
+            <div className="grid grid-cols-2 gap-3 max-w-md">
+
+              <button
+                type="button"
+                onClick={() => changeOrderMode('sur-place')}
+                aria-pressed={orderMode === 'sur-place'}
+                className={`flex items-center justify-center gap-2 rounded-xl px-3 py-4 text-sm font-bold transition-colors ${
+                  orderMode === 'sur-place'
+                    ? 'bg-brand-red text-white'
+                    : 'bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+
+                <UtensilsCrossed size={19} />
+
+                Sur place
+
+              </button>
+
+              <button
+                type="button"
+                onClick={() => changeOrderMode('emporter')}
+                aria-pressed={orderMode === 'emporter'}
+                className={`flex items-center justify-center gap-2 rounded-xl px-3 py-4 text-sm font-bold transition-colors ${
+                  orderMode === 'emporter'
+                    ? 'bg-brand-red text-white'
+                    : 'bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+
+                <ShoppingBag size={19} />
+
+                À emporter
+
+              </button>
+
+            </div>
+
+            <p className="text-[11px] text-gray-400 mt-3">
+              Les tarifs des assiettes concernées
+              s'adaptent automatiquement à votre choix.
             </p>
 
           </div>
 
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="w-full md:w-auto shrink-0 bg-brand-red text-white rounded-2xl px-6 py-4 font-black flex items-center justify-center gap-3 active:scale-95 transition-transform"
-          >
-
-            <ShoppingBag size={22} />
-
-            Mon panier ({totalItems})
-
-          </button>
-
         </div>
 
-        {/* RECHERCHE ET CATÉGORIES */}
+        {/* RECHERCHE ET FILTRES */}
 
         <div className="bg-white rounded-[2rem] p-5 md:p-7 shadow-sm mb-12">
 
@@ -528,9 +699,7 @@ const MenuSection: React.FC = () => {
               className="text-xs text-gray-500"
               aria-live="polite"
             >
-
               {totalProducts} produit{totalProducts !== 1 ? 's' : ''}
-
             </span>
 
             {(search || category !== 'all') && (
@@ -540,9 +709,7 @@ const MenuSection: React.FC = () => {
                 onClick={resetFilters}
                 className="text-xs text-brand-red font-bold"
               >
-
                 Réinitialiser
-
               </button>
 
             )}
@@ -551,7 +718,7 @@ const MenuSection: React.FC = () => {
 
         </div>
 
-        {/* AFFICHAGE DES PRODUITS */}
+        {/* PRODUITS ET PRIX ALIGNÉS */}
 
         <div className={`grid grid-cols-1 gap-x-12 gap-y-12 mb-16 ${
           filteredMenu.length === 1
@@ -566,14 +733,10 @@ const MenuSection: React.FC = () => {
               className="min-w-0"
             >
 
-              {/* TITRE DE LA CATÉGORIE */}
-
               <div className="border-b-[6px] border-brand-red pb-3 mb-6">
 
                 <h3 className="font-display text-3xl uppercase">
-
                   {group.title}
-
                 </h3>
 
               </div>
@@ -584,23 +747,18 @@ const MenuSection: React.FC = () => {
 
                   const rawPrice = item.price || '';
 
+                  const currentPrice = getProductPrice(
+                    rawPrice,
+                    orderMode
+                  );
+
+                  const hasOptions =
+                    rawPrice.includes('/');
+
                   const description =
                     'description' in item
                       ? item.description
                       : undefined;
-
-                  const prices = rawPrice
-                    .split('/')
-                    .map(parsePrice);
-
-                  const hasOptions =
-                    prices.length === 2 &&
-                    prices.every(price => price !== null);
-
-                  const canAdd =
-                    !hasOptions &&
-                    prices.length === 1 &&
-                    prices[0] !== null;
 
                   return (
 
@@ -609,15 +767,7 @@ const MenuSection: React.FC = () => {
                       className="pb-4 border-b border-gray-200"
                     >
 
-                      {/* NOM + PRIX ALIGNÉS + BOUTON */}
-
-                      <div className={`grid items-center gap-3 ${
-                        hasOptions
-                          ? 'grid-cols-[minmax(0,1fr)_auto]'
-                          : 'grid-cols-[minmax(0,1fr)_65px_44px]'
-                      }`}>
-
-                        {/* NOM DU PRODUIT */}
+                      <div className="grid grid-cols-[minmax(0,1fr)_65px_44px] items-center gap-3">
 
                         <h4 className="font-display text-lg md:text-xl min-w-0 leading-tight break-words">
 
@@ -625,17 +775,18 @@ const MenuSection: React.FC = () => {
 
                         </h4>
 
-                        {/* PRIX ALIGNÉ À DROITE */}
-
                         <span className="text-brand-red font-display font-bold text-lg whitespace-nowrap text-right tabular-nums">
 
-                          {rawPrice}
+                          {currentPrice === 0
+                            ? 'OFFERT'
+                            : currentPrice !== null
+                              ? formatPrice(currentPrice)
+                              : rawPrice
+                          }
 
                         </span>
 
-                        {/* BOUTON D'AJOUT */}
-
-                        {canAdd && (
+                        {currentPrice !== null ? (
 
                           <button
                             type="button"
@@ -643,7 +794,7 @@ const MenuSection: React.FC = () => {
                               addToCart(
                                 item.id,
                                 item.name,
-                                prices[0] as number
+                                currentPrice
                               )
                             }
                             aria-label={`Ajouter ${item.name}`}
@@ -654,25 +805,39 @@ const MenuSection: React.FC = () => {
 
                           </button>
 
+                        ) : (
+
+                          <span aria-hidden="true" />
+
                         )}
 
                       </div>
-
-                      {/* DESCRIPTION DU PRODUIT */}
 
                       {description && (
 
                         <p className="text-xs text-gray-500 leading-relaxed mt-2">
 
-                          {description}
+                          {description.replace(
+                            /\s*\(Sur place \/ Emporter\)/gi,
+                            ''
+                          )}
 
                         </p>
 
                       )}
 
-                      {/* ASSIETTE PATRON */}
+                      {hasOptions && (
 
-                      {item.name.toUpperCase().trim() === 'ASSIETTE PATRON' && (
+                        <p className="text-[10px] text-gray-500 mt-1">
+
+                          15 € sur place · 13 € à emporter
+
+                        </p>
+
+                      )}
+
+                      {item.name.toUpperCase().trim() ===
+                        'ASSIETTE PATRON' && (
 
                         <p className="text-xs text-gray-500 mt-1">
 
@@ -680,60 +845,6 @@ const MenuSection: React.FC = () => {
                           fromage et 1 merguez.
 
                         </p>
-
-                      )}
-
-                      {/* SUR PLACE / À EMPORTER */}
-
-                      {hasOptions && (
-
-                        <div className="grid grid-cols-2 gap-2 mt-3">
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              addToCart(
-                                `${item.id}-place`,
-                                `${item.name} (Sur place)`,
-                                prices[0] as number
-                              )
-                            }
-                            className="bg-white border border-gray-200 rounded-xl py-3 px-2 text-xs font-bold hover:border-brand-red active:scale-95 transition-all"
-                          >
-
-                            Sur place
-
-                            <span className="block text-brand-red mt-1">
-
-                              + {formatPrice(prices[0] as number)}
-
-                            </span>
-
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              addToCart(
-                                `${item.id}-emporter`,
-                                `${item.name} (À emporter)`,
-                                prices[1] as number
-                              )
-                            }
-                            className="bg-white border border-gray-200 rounded-xl py-3 px-2 text-xs font-bold hover:border-brand-red active:scale-95 transition-all"
-                          >
-
-                            À emporter
-
-                            <span className="block text-brand-red mt-1">
-
-                              + {formatPrice(prices[1] as number)}
-
-                            </span>
-
-                          </button>
-
-                        </div>
 
                       )}
 
@@ -763,15 +874,11 @@ const MenuSection: React.FC = () => {
             />
 
             <h3 className="font-display text-2xl">
-
               Aucun produit trouvé
-
             </h3>
 
             <p className="text-gray-500 text-sm mt-3">
-
               Essayez un autre mot-clé ou une autre catégorie.
-
             </p>
 
             <button
@@ -779,9 +886,7 @@ const MenuSection: React.FC = () => {
               onClick={resetFilters}
               className="text-brand-red font-bold mt-4"
             >
-
               Afficher toute la carte
-
             </button>
 
           </div>
@@ -802,15 +907,11 @@ const MenuSection: React.FC = () => {
             <div>
 
               <h3 className="font-display text-2xl">
-
                 Nos sauces
-
               </h3>
 
               <p className="text-xs text-gray-500 mt-1">
-
                 À chacun sa sauce préférée.
-
               </p>
 
             </div>
@@ -848,14 +949,14 @@ const MenuSection: React.FC = () => {
 
             UNE ENVIE ?
 
-            <span className="text-brand-red"> UNE ADRESSE.</span>
+            <span className="text-brand-red">
+              {' '}UNE ADRESSE.
+            </span>
 
           </h3>
 
           <p className="text-gray-400 text-sm mt-3">
-
             Commandez directement auprès de notre équipe.
-
           </p>
 
           <a
@@ -873,7 +974,7 @@ const MenuSection: React.FC = () => {
 
       </div>
 
-      {/* BOUTON PANIER FLOTTANT */}
+      {/* PANIER FLOTTANT */}
 
       {totalItems > 0 && !cartOpen && (
 
@@ -889,15 +990,11 @@ const MenuSection: React.FC = () => {
           <div className="text-left">
 
             <div className="text-xs font-bold">
-
               {totalItems} produit{totalItems > 1 ? 's' : ''}
-
             </div>
 
             <div className="font-black text-lg tabular-nums">
-
               {formatPrice(total)}
-
             </div>
 
           </div>
@@ -912,16 +1009,12 @@ const MenuSection: React.FC = () => {
 
         <div className="fixed inset-0 z-[100]">
 
-          {/* ARRIÈRE-PLAN */}
-
           <button
             type="button"
             onClick={() => setCartOpen(false)}
             aria-label="Fermer le panier"
             className="absolute inset-0 bg-black/60"
           />
-
-          {/* CONTENU DU PANIER */}
 
           <aside
             role="dialog"
@@ -932,48 +1025,84 @@ const MenuSection: React.FC = () => {
 
             {/* EN-TÊTE */}
 
-            <div className="bg-brand-black text-white p-5 md:p-6 flex items-center justify-between gap-4 shrink-0">
+            <div className="bg-brand-black text-white p-5 md:p-6 shrink-0">
 
-              <div>
+              <div className="flex items-center justify-between gap-4">
 
-                <span className="text-red-400 text-xs font-black tracking-widest">
+                <div>
 
-                  DEVRAN KEBAB
+                  <span className="text-red-400 text-xs font-black tracking-widest">
+                    DEVRAN KEBAB
+                  </span>
 
-                </span>
+                  <h3 className="font-display text-3xl mt-1">
+                    Votre panier
+                  </h3>
 
-                <h3 className="font-display text-3xl mt-1">
+                  <p className="text-xs text-gray-300 mt-1">
+                    {totalItems} produit{totalItems !== 1 ? 's' : ''}
+                  </p>
 
-                  Votre panier
+                </div>
 
-                </h3>
+                <button
+                  type="button"
+                  onClick={() => setCartOpen(false)}
+                  aria-label="Fermer"
+                  className="w-11 h-11 shrink-0 rounded-full bg-white/10 flex items-center justify-center"
+                >
 
-                <p className="text-xs text-gray-300 mt-1">
+                  <X size={25} />
 
-                  {totalItems} produit{totalItems !== 1 ? 's' : ''}
-
-                </p>
+                </button>
 
               </div>
 
-              <button
-                type="button"
-                onClick={() => setCartOpen(false)}
-                aria-label="Fermer"
-                className="w-11 h-11 shrink-0 rounded-full bg-white/10 flex items-center justify-center"
-              >
+              {/* MODE DE CONSOMMATION DANS LE PANIER */}
 
-                <X size={25} />
+              <div className="grid grid-cols-2 gap-2 mt-5">
 
-              </button>
+                <button
+                  type="button"
+                  onClick={() => changeOrderMode('sur-place')}
+                  aria-pressed={orderMode === 'sur-place'}
+                  className={`py-3 px-2 rounded-xl text-xs font-bold flex justify-center items-center gap-2 ${
+                    orderMode === 'sur-place'
+                      ? 'bg-brand-red text-white'
+                      : 'bg-white/10 text-white'
+                  }`}
+                >
+
+                  <UtensilsCrossed size={17} />
+
+                  Sur place
+
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => changeOrderMode('emporter')}
+                  aria-pressed={orderMode === 'emporter'}
+                  className={`py-3 px-2 rounded-xl text-xs font-bold flex justify-center items-center gap-2 ${
+                    orderMode === 'emporter'
+                      ? 'bg-brand-red text-white'
+                      : 'bg-white/10 text-white'
+                  }`}
+                >
+
+                  <ShoppingBag size={17} />
+
+                  À emporter
+
+                </button>
+
+              </div>
 
             </div>
 
             {/* LISTE DES PRODUITS */}
 
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-4">
-
-              {/* PANIER VIDE */}
 
               {cart.length === 0 && (
 
@@ -985,15 +1114,11 @@ const MenuSection: React.FC = () => {
                   />
 
                   <h4 className="font-display text-2xl">
-
                     Votre panier est vide
-
                   </h4>
 
                   <p className="text-sm text-gray-500 mt-3">
-
                     Ajoutez vos produits préférés.
-
                   </p>
 
                   <button
@@ -1001,16 +1126,12 @@ const MenuSection: React.FC = () => {
                     onClick={() => setCartOpen(false)}
                     className="bg-brand-red text-white rounded-xl px-6 py-3 font-bold mt-5"
                   >
-
                     Découvrir la carte
-
                   </button>
 
                 </div>
 
               )}
-
-              {/* PRODUITS SÉLECTIONNÉS */}
 
               {cart.map((item, index) => (
 
@@ -1024,15 +1145,11 @@ const MenuSection: React.FC = () => {
                     <div className="min-w-0">
 
                       <h4 className="font-display text-lg break-words">
-
                         {item.name}
-
                       </h4>
 
                       <span className="text-xs text-gray-500">
-
                         {formatPrice(item.price)} / unité
-
                       </span>
 
                     </div>
@@ -1068,9 +1185,7 @@ const MenuSection: React.FC = () => {
                       </button>
 
                       <span className="font-black tabular-nums">
-
                         {item.quantity}
-
                       </span>
 
                       <button
@@ -1087,18 +1202,16 @@ const MenuSection: React.FC = () => {
                     </div>
 
                     <span className="text-brand-red font-black text-xl whitespace-nowrap tabular-nums">
-
                       {formatPrice(item.price * item.quantity)}
-
                     </span>
 
                   </div>
 
-                  {/* PERSONNALISATION */}
+                  {/* PRÉCISIONS FACULTATIVES */}
 
                   <label className="block text-xs font-bold text-gray-500 mt-4">
 
-                    Précisions pour ce produit
+                    Précisions facultatives
 
                     <textarea
                       value={item.note}
@@ -1120,9 +1233,7 @@ const MenuSection: React.FC = () => {
                       onClick={() => separateItem(index)}
                       className="text-xs text-brand-red font-bold mt-3"
                     >
-
                       Personnaliser une unité séparément
-
                     </button>
 
                   )}
@@ -1135,8 +1246,6 @@ const MenuSection: React.FC = () => {
 
                 <>
 
-                  {/* INFORMATIONS COMPLÉMENTAIRES */}
-
                   <label className="block text-sm font-bold">
 
                     Informations complémentaires
@@ -1147,14 +1256,12 @@ const MenuSection: React.FC = () => {
                         setGeneralNote(event.target.value)
                       }
                       maxLength={500}
-                      placeholder="Ex. : commande à emporter..."
+                      placeholder="Une précision pour votre commande..."
                       className="block w-full bg-gray-50 border border-gray-200 rounded-xl p-3 mt-2 text-base font-normal"
                       rows={3}
                     />
 
                   </label>
-
-                  {/* VIDER LE PANIER */}
 
                   <button
                     type="button"
@@ -1183,21 +1290,29 @@ const MenuSection: React.FC = () => {
 
             </div>
 
-            {/* TOTAL ET VALIDATION */}
+            {/* TOTAL ET APPEL */}
 
             <div
               className="border-t border-gray-200 p-5 bg-white shrink-0"
               style={{
-                paddingBottom: 'calc(20px + env(safe-area-inset-bottom))'
+                paddingBottom:
+                  'calc(20px + env(safe-area-inset-bottom))'
               }}
             >
+
+              <p className="text-xs text-gray-500 font-bold mb-2">
+
+                {orderMode === 'sur-place'
+                  ? 'Commande sur place'
+                  : 'Commande à emporter'
+                }
+
+              </p>
 
               <div className="flex justify-between items-center gap-3 mb-4">
 
                 <span className="font-black text-lg">
-
                   Total estimé
-
                 </span>
 
                 <span
@@ -1214,8 +1329,6 @@ const MenuSection: React.FC = () => {
               {cart.length > 0 && (
 
                 <>
-
-                  {/* COPIER LA COMMANDE */}
 
                   <button
                     type="button"
@@ -1234,8 +1347,6 @@ const MenuSection: React.FC = () => {
                     }
 
                   </button>
-
-                  {/* APPELER LE RESTAURANT */}
 
                   <a
                     href="tel:0384860875"
