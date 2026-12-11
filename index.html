@@ -1,30 +1,153 @@
 <!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Devran Kebab - Restaurant Traditionnel à Lons-le-Saunier</title>
 
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <!-- TITRE GOOGLE -->
+
+    <title>Devran Kebab – Kebab 100 % veau à Lons-le-Saunier</title>
+
+    <!-- RÉFÉRENCEMENT NATUREL -->
+
+    <meta
+      name="description"
+      content="Découvrez Devran Kebab à Lons-le-Saunier : kebab traditionnel 100 % veau, savoir-faire artisanal et accueil chaleureux. Consultez notre carte et préparez votre commande."
+    />
+
+    <meta name="author" content="Devran Kebab" />
+
+    <meta name="robots"
+          content="index, follow, max-image-preview:large" />
+
+    <meta name="theme-color" content="#ffffff" />
+
+    <link rel="canonical"
+          href="https://www.devran-kebab.fr/" />
+
+    <!-- FAVICON -->
+
+    <link rel="icon"
+          type="image/x-icon"
+          href="/favicon.ico" />
+
+    <!-- PARTAGE SUR LES RÉSEAUX SOCIAUX -->
+
+    <meta property="og:locale" content="fr_FR" />
+
+    <meta property="og:type" content="website" />
+
+    <meta property="og:site_name" content="Devran Kebab" />
+
+    <meta
+      property="og:title"
+      content="Devran Kebab – Le goût du kebab traditionnel"
+    />
+
+    <meta
+      property="og:description"
+      content="Kebab 100 % veau, savoir-faire artisanal et générosité au cœur de Lons-le-Saunier. Découvrez notre carte et préparez votre commande."
+    />
+
+    <meta property="og:url"
+          content="https://www.devran-kebab.fr/" />
+
+    <meta property="og:image"
+          content="https://www.devran-kebab.fr/favicon.ico" />
+
+    <!-- PARTAGE SUR X -->
+
+    <meta name="twitter:card" content="summary" />
+
+    <meta
+      name="twitter:title"
+      content="Devran Kebab – Kebab traditionnel à Lons-le-Saunier"
+    />
+
+    <meta
+      name="twitter:description"
+      content="Découvrez notre kebab 100 % veau, notre carte et notre savoir-faire."
+    />
+
+    <meta name="twitter:image"
+          content="https://www.devran-kebab.fr/favicon.ico" />
+
+    <!-- DONNÉES STRUCTURÉES POUR GOOGLE -->
 
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Devran Kebab",
-      "url": "https://www.devran-kebab.fr/"
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://www.devran-kebab.fr/#website",
+          "name": "Devran Kebab",
+          "url": "https://www.devran-kebab.fr/",
+          "inLanguage": "fr-FR",
+          "publisher": {
+            "@id": "https://www.devran-kebab.fr/#restaurant"
+          }
+        },
+        {
+          "@type": "Restaurant",
+          "@id": "https://www.devran-kebab.fr/#restaurant",
+          "name": "Devran Kebab",
+          "url": "https://www.devran-kebab.fr/",
+          "description": "Restaurant de kebab traditionnel 100 % veau à Lons-le-Saunier. Savoir-faire artisanal, générosité et hospitalité turque.",
+          "telephone": "+33384860875",
+          "servesCuisine": "Turque",
+          "menu": "https://www.devran-kebab.fr/#menu",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "20 rue Georges Trouillot",
+            "addressLocality": "Lons-le-Saunier",
+            "postalCode": "39000",
+            "addressRegion": "Bourgogne-Franche-Comté",
+            "addressCountry": "FR"
+          },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": [
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday"
+              ],
+              "opens": "11:30",
+              "closes": "14:00"
+            },
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": [
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday"
+              ],
+              "opens": "18:00",
+              "closes": "22:00"
+            }
+          ]
+        }
+      ]
     }
     </script>
 
-    <meta name="description" content="Découvrez notre kebab traditionnel 100% veau fait maison à Lons-le-Saunier. Viande fraîche, pain artisanal et broche marinée chaque jour." />
-    <meta property="og:title" content="Devran Kebab - 100% Veau Fait Maison" />
-    <meta property="og:description" content="Fraîcheur, Qualité & Saveurs Authentiques. Commandez votre kebab traditionnel à Lons-le-Saunier." />
-    <meta property="og:url" content="https://www.devran-kebab.fr/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://www.devran-kebab.fr/favicon.ico" /> 
   </head>
+
   <body>
+
     <div id="root"></div>
+
     <script type="module" src="/src/main.tsx"></script>
+
   </body>
+
 </html>
