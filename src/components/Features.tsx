@@ -55,7 +55,7 @@ const Features: React.FC = () => {
 
     <section
       id="features"
-      className="relative py-14 md:py-24 lg:py-28 bg-brand-black text-white rounded-[2rem] md:rounded-[3rem] lg:rounded-[4rem] mx-3 md:mx-4 my-8 md:my-12 overflow-hidden scroll-mt-36"
+      className="relative py-12 md:py-16 lg:py-20 bg-brand-black text-white rounded-[2rem] md:rounded-[3rem] lg:rounded-[4rem] mx-3 md:mx-4 my-8 md:my-12 overflow-hidden scroll-mt-36"
     >
 
       {/* DÉCORATION DE FOND */}
@@ -79,7 +79,7 @@ const Features: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="mb-12 md:mb-20"
+          className="mb-10 md:mb-14"
         >
 
           <div className="inline-flex items-center gap-2 bg-white/10 border border-white/10 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest mb-6">
@@ -112,7 +112,6 @@ const Features: React.FC = () => {
           </p>
 
         </motion.div>
-
 
         {/* LES SIX ENGAGEMENTS */}
 
@@ -147,7 +146,6 @@ const Features: React.FC = () => {
 
                 </span>
 
-
                 {/* ICÔNE */}
 
                 <div className="relative w-14 h-14 md:w-16 md:h-16 bg-brand-red text-white rounded-2xl flex items-center justify-center shadow-lg shadow-brand-red/20 rotate-3 group-hover:rotate-0 transition-transform duration-300 mb-6">
@@ -159,7 +157,6 @@ const Features: React.FC = () => {
 
                 </div>
 
-
                 {/* TITRE */}
 
                 <h3 className="font-display text-2xl md:text-3xl tracking-tight mb-3 relative">
@@ -168,7 +165,6 @@ const Features: React.FC = () => {
 
                 </h3>
 
-
                 {/* DESCRIPTION */}
 
                 <p className="text-gray-300 text-sm font-medium leading-relaxed relative">
@@ -176,7 +172,6 @@ const Features: React.FC = () => {
                   {point.desc}
 
                 </p>
-
 
                 {/* LIGNE DÉCORATIVE */}
 
@@ -189,51 +184,6 @@ const Features: React.FC = () => {
           })}
 
         </div>
-
-
-        {/* SIGNATURE DE MARQUE */}
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="mt-12 md:mt-16 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left"
-        >
-
-          <div>
-
-            <p className="text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] mb-2">
-
-              Notre philosophie
-
-            </p>
-
-            <p className="font-display text-2xl md:text-4xl">
-
-              LA VIE EST BELLE.
-
-            </p>
-
-          </div>
-
-          <div className="flex items-center gap-3">
-
-            <Heart
-              size={24}
-              className="text-brand-red"
-              fill="currentColor"
-            />
-
-            <span className="text-gray-300 text-sm font-bold">
-
-              DEVRAN KEBAB — Lons-le-Saunier
-
-            </span>
-
-          </div>
-
-        </motion.div>
 
       </div>
 
