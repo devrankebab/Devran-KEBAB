@@ -3,13 +3,13 @@ import { motion } from 'motion/react';
 import {
   Instagram as InstagramIcon,
   ArrowUpRight,
-  Heart
+  MapPin
 } from 'lucide-react';
 
 import logoHeader from '../logo-header.jpeg';
 
 const INSTAGRAM_URL =
-  'https://www.instagram.com/devrankebab/';
+  'https://www.instagram.com/devran.kebab/';
 
 const Instagram: React.FC = () => {
 
@@ -17,7 +17,7 @@ const Instagram: React.FC = () => {
 
     <section
       id="instagram"
-      className="relative py-12 md:py-20 bg-brand-gray scroll-mt-36"
+      className="relative py-12 md:py-16 bg-brand-gray scroll-mt-36"
     >
 
       <div className="max-w-7xl mx-auto px-5 lg:px-4">
@@ -33,7 +33,7 @@ const Instagram: React.FC = () => {
           {/* DÉCORATION DE FOND */}
 
           <div
-            className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-brand-red opacity-20 blur-[100px] pointer-events-none"
+            className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-brand-red opacity-15 blur-[100px] pointer-events-none"
             aria-hidden="true"
           />
 
@@ -45,7 +45,7 @@ const Instagram: React.FC = () => {
 
           <div className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12">
 
-            {/* PARTIE TEXTE */}
+            {/* PRÉSENTATION */}
 
             <div className="lg:col-span-7">
 
@@ -56,18 +56,18 @@ const Instagram: React.FC = () => {
                   className="text-brand-red"
                 />
 
-                Rejoignez notre communauté
+                Notre communauté
 
               </div>
 
-              <h2 className="font-display text-[clamp(36px,5vw,70px)] leading-[0.95] tracking-tight">
+              <h2 className="font-display text-[clamp(36px,5vw,65px)] leading-[0.95] tracking-tight">
 
-                LA VIE EST BELLE
+                RETROUVEZ-NOUS
                 <br />
 
                 <span className="text-brand-red">
 
-                  AUSSI SUR INSTAGRAM.
+                  SUR INSTAGRAM.
 
                 </span>
 
@@ -75,34 +75,32 @@ const Instagram: React.FC = () => {
 
               <p className="text-gray-300 text-sm md:text-base font-medium leading-relaxed mt-5 max-w-lg">
 
-                Découvrez nos spécialités, nos nouveautés,
-                nos actualités et les coulisses de Devran Kebab.
-                Retrouvez-nous directement sur Instagram.
+                Nos spécialités, nos nouveautés,
+                nos actualités et les coulisses
+                du restaurant. Découvrez tout
+                l'univers de Devran Kebab sur Instagram.
 
               </p>
 
             </div>
 
-            {/* APERÇU DU PROFIL INSTAGRAM */}
+            {/* MINIATURE DU PROFIL */}
 
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Découvrir le profil Instagram de Devran Kebab"
+              aria-label="Voir le profil Instagram devran.kebab"
               className="lg:col-span-5 block bg-white text-brand-black rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-7 shadow-2xl group hover:-translate-y-1 transition-transform duration-300"
             >
 
-              {/* EN-TÊTE DU PROFIL */}
+              {/* EN-TÊTE INSTAGRAM */}
 
               <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-5">
 
                 <div className="flex items-center gap-2">
 
-                  <InstagramIcon
-                    size={23}
-                    strokeWidth={2}
-                  />
+                  <InstagramIcon size={23} />
 
                   <span className="font-bold text-lg tracking-tight">
 
@@ -119,38 +117,52 @@ const Instagram: React.FC = () => {
 
               </div>
 
-              {/* PHOTO ET IDENTIFIANT */}
+              {/* PHOTO ET NOM DU PROFIL */}
 
               <div className="flex items-center gap-4">
 
-                <div className="w-16 h-16 md:w-20 md:h-20 shrink-0 rounded-full border-[3px] border-brand-red p-1">
+                <div
+                  className="w-20 h-20 md:w-24 md:h-24 shrink-0 rounded-full p-[3px]"
+                  style={{
+                    background:
+                      'linear-gradient(45deg, #FEDA75, #FA7E1E, #D62976, #962FBF)'
+                  }}
+                >
 
-                  <img
-                    src={logoHeader}
-                    alt="Logo Devran Kebab"
-                    loading="lazy"
-                    className="w-full h-full rounded-full object-contain bg-white"
-                  />
+                  <div className="w-full h-full rounded-full bg-white p-[3px]">
+
+                    <img
+                      src="/instagram-profile.jpg"
+                      alt="Photo de profil Devran Kebab"
+                      loading="lazy"
+                      onError={event => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = logoHeader;
+                      }}
+                      className="w-full h-full rounded-full object-cover bg-white"
+                    />
+
+                  </div>
 
                 </div>
 
                 <div className="min-w-0">
 
-                  <h3 className="font-black text-lg md:text-xl break-words">
+                  <span className="font-black text-lg md:text-xl break-words">
 
-                    DEVRAN KEBAB
+                    devran.kebab
 
-                  </h3>
+                  </span>
 
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm font-bold mt-1">
 
-                    @devrankebab
+                    Devran Kebab
 
                   </p>
 
-                  <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wide mt-2">
+                  <p className="text-xs text-gray-400 mt-1">
 
-                    Restaurant • Lons-le-Saunier
+                    Restaurant
 
                   </p>
 
@@ -160,40 +172,54 @@ const Instagram: React.FC = () => {
 
               {/* BIO DU PROFIL */}
 
-              <div className="mt-5 bg-gray-50 rounded-xl p-4">
+              <div className="mt-6 space-y-2 text-sm leading-relaxed">
 
-                <div className="flex items-center gap-2">
+                <p className="font-bold">
 
-                  <Heart
-                    size={16}
-                    className="text-brand-red"
-                    fill="currentColor"
-                  />
+                  🔥 Devran Kebab – Lons-le-Saunier
 
-                  <span className="font-bold text-sm">
+                </p>
 
-                    La vie est belle chez Devran Kebab.
+                <p>
 
-                  </span>
+                  🥙 Broche maison 100 % veau
 
-                </div>
+                </p>
 
-                <p className="text-xs text-gray-500 mt-2 leading-relaxed">
+                <p>
 
-                  Retrouvez toutes nos dernières publications
-                  directement sur notre profil Instagram.
+                  🇹🇷 Saveur authentique, qualité au rendez-vous
+
+                </p>
+
+                <p>
+
+                  📍 Sur place & à emporter
 
                 </p>
 
               </div>
 
+              {/* LOCALISATION */}
+
+              <div className="flex items-center gap-2 mt-5 text-gray-500 text-xs font-medium">
+
+                <MapPin
+                  size={15}
+                  className="text-brand-red"
+                />
+
+                Lons-le-Saunier, France
+
+              </div>
+
               {/* BOUTON INSTAGRAM */}
 
-              <div className="mt-5 w-full bg-brand-red text-white rounded-xl py-4 px-3 flex items-center justify-center gap-3 font-black text-sm group-hover:bg-brand-black transition-colors duration-300">
+              <div className="mt-6 w-full bg-brand-red text-white rounded-xl py-4 px-3 flex items-center justify-center gap-3 font-black text-sm group-hover:bg-brand-black transition-colors duration-300">
 
                 <InstagramIcon size={20} />
 
-                Découvrir notre Instagram
+                Voir le profil Instagram
 
                 <ArrowUpRight size={18} />
 
