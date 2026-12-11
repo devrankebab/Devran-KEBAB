@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+
 import {
   Phone,
   Menu,
@@ -13,7 +14,7 @@ import {
   MapPin
 } from 'lucide-react';
 
-import logoHeader from '../logo-header.jpeg';
+import logoHeader from '../logo-header.webp';
 import { getOpeningStatus } from '../config/openingHours';
 import Announcement from './Announcement';
 
@@ -24,6 +25,9 @@ const Navbar: React.FC = () => {
 
   const [status, setStatus] =
     useState(() => getOpeningStatus());
+
+  const menuButtonRef =
+    useRef<HTMLButtonElement>(null);
 
   // ACTUALISATION DES HORAIRES
 
@@ -41,10 +45,16 @@ const Navbar: React.FC = () => {
 
   useEffect(() => {
 
+    if (!mobileMenuOpen) return;
+
     const handleEscape = (event: KeyboardEvent) => {
 
       if (event.key === 'Escape') {
+
         setMobileMenuOpen(false);
+
+        menuButtonRef.current?.focus();
+
       }
 
     };
@@ -54,7 +64,7 @@ const Navbar: React.FC = () => {
     return () =>
       window.removeEventListener('keydown', handleEscape);
 
-  }, []);
+  }, [mobileMenuOpen]);
 
   // FERMETURE DU MENU SUR GRAND ÉCRAN
 
@@ -75,6 +85,18 @@ const Navbar: React.FC = () => {
 
   }, []);
 
+  // PRÉFÉRENCES D'ANIMATION
+
+  const getScrollBehavior = (): ScrollBehavior => {
+
+    return window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+      ? 'auto'
+      : 'smooth';
+
+  };
+
   // NAVIGATION ENTRE LES SECTIONS
 
   const scrollTo = (id: string) => {
@@ -85,7 +107,7 @@ const Navbar: React.FC = () => {
 
       window.scrollTo({
         top: 0,
-        behavior: 'smooth'
+        behavior: getScrollBehavior()
       });
 
       return;
@@ -112,7 +134,7 @@ const Navbar: React.FC = () => {
             window.scrollY -
             offset,
 
-          behavior: 'smooth'
+          behavior: getScrollBehavior()
 
         });
 
@@ -199,7 +221,7 @@ const Navbar: React.FC = () => {
 
         <div className="max-w-7xl mx-auto px-4 lg:px-6 h-[72px] xl:h-24 flex justify-between items-center gap-3">
 
-          {/* LOGO */}
+          {/* LOGO OPTIMISÉ WEBP */}
 
           <button
             type="button"
@@ -211,6 +233,10 @@ const Navbar: React.FC = () => {
             <img
               src={logoHeader}
               alt="Devran Kebab"
+              width={1655}
+              height={724}
+              loading="eager"
+              decoding="async"
               className="h-12 sm:h-14 xl:h-16 w-auto object-contain rounded-md"
             />
 
@@ -241,14 +267,19 @@ const Navbar: React.FC = () => {
 
           <div
             className="hidden sm:flex items-center gap-2 shrink-0"
+            role="status"
             aria-live="polite"
+            aria-atomic="true"
           >
 
-            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-              status.isOpen
-                ? 'bg-green-500 animate-pulse'
-                : 'bg-red-500'
-            }`} />
+            <span
+              aria-hidden="true"
+              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                status.isOpen
+                  ? 'bg-green-500 motion-safe:animate-pulse'
+                  : 'bg-red-500'
+              }`}
+            />
 
             <div className="flex flex-col">
 
@@ -262,7 +293,7 @@ const Navbar: React.FC = () => {
 
               </span>
 
-              <span className="text-[10px] text-gray-500 font-medium max-w-[170px] leading-relaxed">
+              <span className="text-[10px] text-gray-600 font-medium max-w-[170px] leading-relaxed">
 
                 {status.detail}
 
@@ -279,7 +310,10 @@ const Navbar: React.FC = () => {
             className="hidden lg:flex items-center justify-center gap-2 bg-brand-red text-white px-5 py-3 rounded-full font-black text-xs shadow-sm hover:opacity-90 active:scale-95 transition-all whitespace-nowrap"
           >
 
-            <Phone size={16} />
+            <Phone
+              size={16}
+              aria-hidden="true"
+            />
 
             03 84 86 08 75
 
@@ -295,11 +329,15 @@ const Navbar: React.FC = () => {
               className="lg:hidden w-11 h-11 flex items-center justify-center bg-brand-red text-white rounded-full shadow-sm"
             >
 
-              <Phone size={19} />
+              <Phone
+                size={19}
+                aria-hidden="true"
+              />
 
             </a>
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() =>
                 setMobileMenuOpen(previous => !previous)
@@ -315,8 +353,8 @@ const Navbar: React.FC = () => {
             >
 
               {mobileMenuOpen
-                ? <X size={23} />
-                : <Menu size={23} />
+                ? <X size={23} aria-hidden="true" />
+                : <Menu size={23} aria-hidden="true" />
               }
 
             </button>
@@ -329,14 +367,19 @@ const Navbar: React.FC = () => {
 
         <div
           className="sm:hidden flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-3 py-2 bg-gray-50 border-t border-gray-100"
+          role="status"
           aria-live="polite"
+          aria-atomic="true"
         >
 
-          <span className={`w-2 h-2 rounded-full ${
-            status.isOpen
-              ? 'bg-green-500 animate-pulse'
-              : 'bg-red-500'
-          }`} />
+          <span
+            aria-hidden="true"
+            className={`w-2 h-2 rounded-full ${
+              status.isOpen
+                ? 'bg-green-500 motion-safe:animate-pulse'
+                : 'bg-red-500'
+            }`}
+          />
 
           <span className={`text-[10px] font-black ${
             status.isOpen
@@ -348,9 +391,11 @@ const Navbar: React.FC = () => {
 
           </span>
 
-          <span className="text-[10px] text-gray-500">
+          <span className="text-[10px] text-gray-600">
 
-            · {status.detail}
+            <span aria-hidden="true">· </span>
+
+            {status.detail}
 
           </span>
 
@@ -358,12 +403,13 @@ const Navbar: React.FC = () => {
 
         {/* MENU DÉROULANT MOBILE */}
 
-        {mobileMenuOpen && (
+        <div
+          id="mobile-menu"
+          hidden={!mobileMenuOpen}
+          className="xl:hidden border-t border-gray-100 bg-white shadow-xl max-h-[60dvh] overflow-y-auto overscroll-contain"
+        >
 
-          <div
-            id="mobile-menu"
-            className="xl:hidden border-t border-gray-100 bg-white shadow-xl max-h-[60dvh] overflow-y-auto overscroll-contain"
-          >
+          {mobileMenuOpen && (
 
             <div className="max-w-xl mx-auto px-4 py-4">
 
@@ -385,6 +431,7 @@ const Navbar: React.FC = () => {
                       <Icon
                         size={24}
                         className="text-brand-red"
+                        aria-hidden="true"
                       />
 
                       <span className="text-xs font-black text-brand-black leading-snug">
@@ -408,7 +455,10 @@ const Navbar: React.FC = () => {
                 className="mt-4 w-full bg-brand-red text-white rounded-2xl py-4 px-5 flex items-center justify-center gap-3 font-black text-sm"
               >
 
-                <Phone size={20} />
+                <Phone
+                  size={20}
+                  aria-hidden="true"
+                />
 
                 Commander par téléphone
 
@@ -416,9 +466,9 @@ const Navbar: React.FC = () => {
 
             </div>
 
-          </div>
+          )}
 
-        )}
+        </div>
 
       </nav>
 
