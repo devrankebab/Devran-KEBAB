@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { MENU, SAUCES } from '../data';
+import { trackEvent } from '../config/analytics';
+
 import {
   Coffee,
   Utensils,
@@ -56,7 +58,7 @@ const parsePrice = (price: string): number | null => {
 
 };
 
-// TARIF SELON LE MODE DE CONSOMMATION
+// TARIFS SELON LE MODE DE CONSOMMATION
 
 const getProductPrice = (
   rawPrice: string,
@@ -111,7 +113,7 @@ const refreshCart = (
   return cart.flatMap(item => {
 
     const productId = item.key.replace(
-      /-(place|emporter)$/,
+      /-(sur-place|place|emporter)$/,
       ''
     );
 
@@ -157,9 +159,13 @@ const MenuSection: React.FC = () => {
     useState(() => {
 
       try {
+
         return localStorage.getItem(NOTE_KEY) || '';
+
       } catch {
+
         return '';
+
       }
 
     });
@@ -210,7 +216,9 @@ const MenuSection: React.FC = () => {
       localStorage.setItem(NOTE_KEY, generalNote);
 
     } catch {
+
       // Le panier reste utilisable sans sauvegarde.
+
     }
 
     setCopied(false);
@@ -221,6 +229,12 @@ const MenuSection: React.FC = () => {
 
   const changeOrderMode = (mode: OrderMode) => {
 
+    if (mode === orderMode) return;
+
+    trackEvent('order_mode_selected', {
+      order_mode: mode
+    });
+
     setOrderMode(mode);
 
     setCart(previous =>
@@ -229,7 +243,7 @@ const MenuSection: React.FC = () => {
 
   };
 
-  // FERMETURE DU PANIER
+  // GESTION DE L'OUVERTURE DU PANIER
 
   useEffect(() => {
 
@@ -274,6 +288,24 @@ const MenuSection: React.FC = () => {
     name: string,
     price: number
   ) => {
+
+    const existing = cart.find(
+      item =>
+        item.key === key &&
+        item.price === price &&
+        !item.note
+    );
+
+    if (existing && existing.quantity >= 99) return;
+
+    trackEvent('cart_add_product', {
+      product_id: key,
+      product_name: name,
+      product_price: price / 100,
+      quantity: 1,
+      order_mode: orderMode,
+      currency: 'EUR'
+    });
 
     setCart(previous => {
 
@@ -322,6 +354,26 @@ const MenuSection: React.FC = () => {
     change: number
   ) => {
 
+    const item = cart[index];
+
+    if (!item) return;
+
+    if (change > 0 && item.quantity >= 99) return;
+
+    trackEvent(
+      change > 0
+        ? 'cart_add_product'
+        : 'cart_remove_product',
+      {
+        product_id: item.key,
+        product_name: item.name,
+        product_price: item.price / 100,
+        quantity: Math.abs(change),
+        order_mode: orderMode,
+        currency: 'EUR'
+      }
+    );
+
     setCart(previous =>
       previous.map((item, i) =>
         i === index
@@ -341,6 +393,19 @@ const MenuSection: React.FC = () => {
   // SUPPRIMER UN PRODUIT
 
   const removeItem = (index: number) => {
+
+    const item = cart[index];
+
+    if (!item) return;
+
+    trackEvent('cart_remove_product', {
+      product_id: item.key,
+      product_name: item.name,
+      product_price: item.price / 100,
+      quantity: item.quantity,
+      order_mode: orderMode,
+      currency: 'EUR'
+    });
 
     setCart(previous =>
       previous.filter((_, i) => i !== index)
@@ -408,6 +473,54 @@ const MenuSection: React.FC = () => {
     (sum, item) => sum + item.quantity,
     0
   );
+
+  // OUVERTURE DU PANIER ET STATISTIQUES
+
+  const openCart = () => {
+
+    trackEvent('view_cart', {
+      cart_quantity: totalItems,
+      cart_value: total / 100,
+      order_mode: orderMode,
+      currency: 'EUR'
+    });
+
+    setCartOpen(true);
+
+  };
+
+  // VIDER LE PANIER
+
+  const clearCart = () => {
+
+    if (!window.confirm('Vider votre panier ?')) {
+      return;
+    }
+
+    trackEvent('clear_cart', {
+      cart_quantity: totalItems,
+      cart_value: total / 100,
+      order_mode: orderMode,
+      currency: 'EUR'
+    });
+
+    cart.forEach(item => {
+
+      trackEvent('cart_remove_product', {
+        product_id: item.key,
+        product_name: item.name,
+        product_price: item.price / 100,
+        quantity: item.quantity,
+        order_mode: orderMode,
+        currency: 'EUR'
+      });
+
+    });
+
+    setCart([]);
+    setGeneralNote('');
+
+  };
 
   // RECHERCHE ET FILTRES
 
@@ -489,6 +602,13 @@ const MenuSection: React.FC = () => {
 
       await navigator.clipboard.writeText(text);
 
+      trackEvent('copy_order', {
+        cart_quantity: totalItems,
+        cart_value: total / 100,
+        order_mode: orderMode,
+        currency: 'EUR'
+      });
+
       setCopied(true);
 
     } catch {
@@ -499,6 +619,19 @@ const MenuSection: React.FC = () => {
       );
 
     }
+
+  };
+
+  // SUIVI DES INTENTIONS DE COMMANDE
+
+  const trackOrderPhone = () => {
+
+    trackEvent('click_order_phone', {
+      cart_quantity: totalItems,
+      cart_value: total / 100,
+      order_mode: orderMode,
+      currency: 'EUR'
+    });
 
   };
 
@@ -571,7 +704,7 @@ const MenuSection: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setCartOpen(true)}
+              onClick={openCart}
               className="w-full md:w-auto shrink-0 bg-brand-red text-white rounded-2xl px-6 py-4 font-black flex items-center justify-center gap-3 active:scale-95 transition-transform"
             >
 
@@ -755,6 +888,16 @@ const MenuSection: React.FC = () => {
                   const hasOptions =
                     rawPrice.includes('/');
 
+                  const placePrice = getProductPrice(
+                    rawPrice,
+                    'sur-place'
+                  );
+
+                  const takeawayPrice = getProductPrice(
+                    rawPrice,
+                    'emporter'
+                  );
+
                   const description =
                     'description' in item
                       ? item.description
@@ -826,11 +969,15 @@ const MenuSection: React.FC = () => {
 
                       )}
 
-                      {hasOptions && (
+                      {hasOptions &&
+                        placePrice !== null &&
+                        takeawayPrice !== null && (
 
                         <p className="text-[10px] text-gray-500 mt-1">
 
-                          15 € sur place · 13 € à emporter
+                          {formatPrice(placePrice)} sur place
+                          {' · '}
+                          {formatPrice(takeawayPrice)} à emporter
 
                         </p>
 
@@ -980,7 +1127,7 @@ const MenuSection: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => setCartOpen(true)}
+          onClick={openCart}
           aria-label={`Ouvrir mon panier, ${totalItems} produits, total ${formatPrice(total)}`}
           className="fixed bottom-[calc(100px+env(safe-area-inset-bottom))] md:bottom-8 right-4 md:right-8 z-40 bg-brand-red text-white shadow-2xl rounded-2xl px-5 py-4 flex items-center gap-4 active:scale-95 transition-transform"
         >
@@ -1058,7 +1205,7 @@ const MenuSection: React.FC = () => {
 
               </div>
 
-              {/* MODE DE CONSOMMATION DANS LE PANIER */}
+              {/* MODE DE CONSOMMATION */}
 
               <div className="grid grid-cols-2 gap-2 mt-5">
 
@@ -1265,16 +1412,7 @@ const MenuSection: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => {
-
-                      if (window.confirm('Vider votre panier ?')) {
-
-                        setCart([]);
-                        setGeneralNote('');
-
-                      }
-
-                    }}
+                    onClick={clearCart}
                     className="flex items-center gap-2 text-sm text-gray-500 font-bold"
                   >
 
@@ -1350,6 +1488,7 @@ const MenuSection: React.FC = () => {
 
                   <a
                     href="tel:0384860875"
+                    onClick={trackOrderPhone}
                     className="w-full bg-brand-red text-white rounded-xl py-4 font-black flex items-center justify-center gap-3"
                   >
 
