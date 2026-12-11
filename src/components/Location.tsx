@@ -1,19 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
+
 import {
   MapPin,
   Navigation,
   Phone,
   Clock,
   Smartphone,
-  CalendarDays
+  CalendarDays,
+  Sun
 } from 'lucide-react';
 
 import {
   getOpeningStatus,
-  openingHours,
+  getWeeklyHours,
+  getParisDate,
+  getActiveSpecialSchedule,
   exceptionalClosures,
-  TIME_ZONE
+  formatTime
 } from '../config/openingHours';
 
 const MAP_URL =
@@ -21,19 +25,6 @@ const MAP_URL =
 
 const MAP_EMBED =
   'https://maps.google.com/maps?q=Devran%20Kebab%2020%20Rue%20Georges%20Trouillot%20Lons-le-Saunier&t=&z=16&ie=UTF8&iwloc=&output=embed';
-
-const days = [
-  { id: 1, name: 'Lundi' },
-  { id: 2, name: 'Mardi' },
-  { id: 3, name: 'Mercredi' },
-  { id: 4, name: 'Jeudi' },
-  { id: 5, name: 'Vendredi' },
-  { id: 6, name: 'Samedi' },
-  { id: 0, name: 'Dimanche' }
-];
-
-const formatTime = (time: string) =>
-  time.replace(':', 'h');
 
 const formatDate = (date: string) =>
   new Intl.DateTimeFormat('fr-FR', {
@@ -60,30 +51,22 @@ const Location: React.FC = () => {
 
   }, []);
 
+  // INFORMATIONS SYNCHRONISÉES
+
   const status = getOpeningStatus(now);
 
-  // DATE ACTUELLE EN FRANCE
+  const today = getParisDate(now);
 
-  const dateParts = new Intl.DateTimeFormat('fr-FR', {
-    timeZone: TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).formatToParts(now);
+  const weeklyHours = getWeeklyHours(now);
 
-  const today = [
-    dateParts.find(p => p.type === 'year')?.value,
-    dateParts.find(p => p.type === 'month')?.value,
-    dateParts.find(p => p.type === 'day')?.value
-  ].join('-');
+  const specialSchedule =
+    getActiveSpecialSchedule(today);
 
-  const currentDay = new Date(
-    `${today}T12:00:00Z`
-  ).getUTCDay();
-
-  const upcomingClosures = exceptionalClosures.filter(
-    closure => closure.endDate >= today
-  );
+  const upcomingClosures = exceptionalClosures
+    .filter(closure => closure.endDate >= today)
+    .sort((a, b) =>
+      a.startDate.localeCompare(b.startDate)
+    );
 
   return (
 
@@ -187,8 +170,8 @@ const Location: React.FC = () => {
 
                     <p className="text-gray-500 text-[11px] mt-3 max-w-xs">
 
-                      L'affichage de la carte nécessite
-                      une connexion au service Google Maps.
+                      L'affichage de la carte entraîne une
+                      connexion au service externe Google Maps.
 
                     </p>
 
@@ -339,13 +322,44 @@ const Location: React.FC = () => {
 
                   <p className="text-gray-500 text-xs mt-1">
 
-                    Horaires habituels du restaurant
+                    Horaires de cette semaine
 
                   </p>
 
                 </div>
 
               </div>
+
+
+              {/* HORAIRES SPÉCIAUX */}
+
+              {specialSchedule && (
+
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5">
+
+                  <div className="flex items-center gap-2 text-amber-700">
+
+                    <Sun size={20} />
+
+                    <span className="font-black text-sm">
+
+                      {specialSchedule.name}
+
+                    </span>
+
+                  </div>
+
+                  <p className="text-xs text-amber-800 mt-2 leading-relaxed">
+
+                    Du {formatDate(specialSchedule.startDate)}
+                    {' '}au {formatDate(specialSchedule.endDate)}
+                    {' '}inclus.
+
+                  </p>
+
+                </div>
+
+              )}
 
 
               {/* STATUT ACTUEL */}
@@ -379,6 +393,16 @@ const Location: React.FC = () => {
 
                 </div>
 
+                {status.reason && (
+
+                  <p className="text-brand-red text-xs font-bold mt-2 pl-4">
+
+                    {status.reason}
+
+                  </p>
+
+                )}
+
                 <p className="text-gray-600 text-xs font-medium mt-2 pl-4">
 
                   {status.detail}
@@ -388,87 +412,95 @@ const Location: React.FC = () => {
               </div>
 
 
-              {/* LISTE DES HORAIRES */}
+              {/* LISTE DES HORAIRES SYNCHRONISÉS */}
 
               <div className="space-y-2">
 
-                {days.map(day => {
+                {weeklyHours.map(day => (
 
-                  const periods = openingHours[day.id] || [];
-
-                  const isToday = currentDay === day.id;
-
-                  return (
-
-                    <div
-                      key={day.id}
-                      className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-3 rounded-xl ${
-                        isToday
-                          ? 'bg-white border border-red-200 shadow-sm'
+                  <div
+                    key={day.date}
+                    className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-3 rounded-xl ${
+                      day.isToday
+                        ? 'bg-white border border-red-200 shadow-sm'
+                        : day.isExceptional
+                          ? 'bg-red-50 border border-red-100'
                           : 'border border-transparent'
-                      }`}
-                    >
+                    }`}
+                  >
 
-                      <div>
+                    <div>
 
-                        <span className={`text-sm font-bold ${
-                          isToday
-                            ? 'text-brand-red'
-                            : 'text-brand-black'
-                        }`}>
+                      <span className={`text-sm font-bold ${
+                        day.isToday
+                          ? 'text-brand-red'
+                          : 'text-brand-black'
+                      }`}>
 
-                          {day.name}
+                        {day.name}
+
+                      </span>
+
+                      {day.isToday && (
+
+                        <span className="block text-[9px] text-brand-red font-bold uppercase mt-1">
+
+                          Aujourd'hui
 
                         </span>
 
-                        {isToday && (
+                      )}
 
-                          <span className="block text-[9px] text-brand-red font-bold uppercase mt-1">
+                      {day.isExceptional && day.reason && (
 
-                            Aujourd'hui
+                        <span className="block text-[10px] text-brand-red font-medium mt-1">
 
-                          </span>
+                          {day.reason}
 
-                        )}
+                        </span>
 
-                      </div>
-
-                      <div className="text-right text-xs sm:text-sm font-bold tabular-nums">
-
-                        {periods.length > 0 ? (
-
-                          periods.map((period, index) => (
-
-                            <div
-                              key={index}
-                              className="text-brand-black"
-                            >
-
-                              {formatTime(period.open)}
-                              {' – '}
-                              {formatTime(period.close)}
-
-                            </div>
-
-                          ))
-
-                        ) : (
-
-                          <span className="text-gray-400">
-
-                            Fermé
-
-                          </span>
-
-                        )}
-
-                      </div>
+                      )}
 
                     </div>
 
-                  );
+                    <div className="text-right text-xs sm:text-sm font-bold tabular-nums">
 
-                })}
+                      {day.periods.length > 0 ? (
+
+                        day.periods.map((period, index) => (
+
+                          <div
+                            key={index}
+                            className="text-brand-black"
+                          >
+
+                            {formatTime(period.open)}
+                            {' - '}
+                            {formatTime(period.close)}
+
+                          </div>
+
+                        ))
+
+                      ) : (
+
+                        <span className={
+                          day.isExceptional
+                            ? 'text-brand-red'
+                            : 'text-gray-400'
+                        }>
+
+                          Fermé
+
+                        </span>
+
+                      )}
+
+                    </div>
+
+                  </div>
+
+                ))}
 
               </div>
 
@@ -477,10 +509,9 @@ const Location: React.FC = () => {
 
               <p className="text-xs text-gray-500 leading-relaxed mt-6 pt-5 border-t border-gray-200">
 
-                Les horaires peuvent être modifiés lors
-                des congés ou des fermetures exceptionnelles.
-                Consultez le statut d'ouverture pour connaître
-                notre disponibilité actuelle.
+                Nos horaires sont actualisés automatiquement
+                en fonction des périodes d'ouverture et des
+                fermetures exceptionnelles du restaurant.
 
               </p>
 
@@ -525,6 +556,17 @@ const Location: React.FC = () => {
                         {closure.reason}
 
                       </p>
+
+                      {today >= closure.startDate &&
+                        today <= closure.endDate && (
+
+                          <span className="inline-block bg-brand-red text-white rounded-full px-3 py-1 text-[9px] font-black uppercase mt-3">
+
+                            En cours
+
+                          </span>
+
+                      )}
 
                     </div>
 
