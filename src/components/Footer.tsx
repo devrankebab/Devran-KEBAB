@@ -10,7 +10,7 @@ import {
 import logoHeader from '../logo-header.jpeg';
 
 const INSTAGRAM_URL =
-  'https://www.instagram.com/devrankebab/';
+  'https://www.instagram.com/devran.kebab/';
 
 const MAP_URL =
   'https://www.google.com/maps/dir/?api=1&destination=20+Rue+Georges+Trouillot+39000+Lons-le-Saunier';
@@ -67,7 +67,7 @@ const Footer: React.FC = () => {
 
     <footer className="relative bg-brand-black text-white pt-12 md:pt-16 pb-8 overflow-hidden">
 
-      {/* DÉCORATION DISCRÈTE */}
+      {/* DÉCORATION DE FOND */}
 
       <div
         className="absolute -bottom-40 -right-40 w-96 h-96 bg-brand-red opacity-10 rounded-full blur-[100px] pointer-events-none"
@@ -100,41 +100,50 @@ const Footer: React.FC = () => {
 
             <p className="text-gray-400 text-sm font-medium leading-relaxed mt-5 max-w-sm">
 
-              Votre restaurant de spécialités turques
+              Votre restaurant de kebab traditionnel
               à Lons-le-Saunier. Retrouvez le goût,
               la qualité et la générosité dans chacune
               de nos spécialités.
 
             </p>
 
-            {/* RÉSEAUX SOCIAUX */}
+            {/* INSTAGRAM */}
 
-            <div className="flex items-center gap-3 mt-6">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Suivre devran.kebab sur Instagram"
+              className="inline-flex items-center gap-3 mt-6 group"
+            >
 
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Suivre Devran Kebab sur Instagram"
-                className="w-12 h-12 bg-white/10 border border-white/10 rounded-xl flex items-center justify-center hover:bg-brand-red hover:border-brand-red transition-colors"
-              >
+              <div className="w-12 h-12 bg-white/10 border border-white/10 rounded-xl flex items-center justify-center group-hover:bg-brand-red group-hover:border-brand-red transition-colors">
 
                 <Instagram size={23} />
 
-              </a>
+              </div>
 
-              <span className="text-gray-400 text-xs font-medium">
+              <div>
 
-                Retrouvez-nous sur Instagram
+                <span className="block text-white text-sm font-bold">
 
-              </span>
+                  @devran.kebab
 
-            </div>
+                </span>
+
+                <span className="text-gray-400 text-xs">
+
+                  Retrouvez-nous sur Instagram
+
+                </span>
+
+              </div>
+
+            </a>
 
           </div>
 
-
-          {/* LIENS RAPIDES */}
+          {/* NAVIGATION */}
 
           <div className="lg:col-span-3">
 
@@ -175,7 +184,6 @@ const Footer: React.FC = () => {
             </nav>
 
           </div>
-
 
           {/* COORDONNÉES */}
 
@@ -259,7 +267,7 @@ const Footer: React.FC = () => {
 
             </div>
 
-            {/* BOUTON DE COMMANDE */}
+            {/* COMMANDE */}
 
             <a
               href="tel:0384860875"
@@ -276,7 +284,6 @@ const Footer: React.FC = () => {
 
         </div>
 
-
         {/* PARTIE INFÉRIEURE */}
 
         <div className="border-t border-white/10 pt-7 flex flex-col sm:flex-row items-center justify-between gap-5">
@@ -287,8 +294,6 @@ const Footer: React.FC = () => {
             Tous droits réservés.
 
           </p>
-
-          {/* RETOUR EN HAUT */}
 
           <button
             type="button"
