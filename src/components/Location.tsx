@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 
 import {
   MapPin,
@@ -39,6 +39,8 @@ const Location: React.FC = () => {
   const [now, setNow] = useState(new Date());
   const [mapLoaded, setMapLoaded] = useState(false);
 
+  const reduceMotion = useReducedMotion();
+
   // ACTUALISATION AUTOMATIQUE
 
   useEffect(() => {
@@ -72,6 +74,7 @@ const Location: React.FC = () => {
 
     <section
       id="location"
+      aria-labelledby="location-title"
       className="relative py-14 md:py-24 bg-white scroll-mt-36"
     >
 
@@ -80,28 +83,40 @@ const Location: React.FC = () => {
         {/* EN-TÊTE */}
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={
+            reduceMotion
+              ? false
+              : { opacity: 0, y: 20 }
+          }
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.6
+          }}
           className="mb-10 md:mb-14"
         >
 
-          <div className="inline-flex items-center gap-2 bg-red-100 text-brand-red px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest mb-5">
+          <div className="inline-flex items-center gap-2 bg-red-100 text-rose-700 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest mb-5">
 
-            <MapPin size={14} />
+            <MapPin
+              size={14}
+              aria-hidden="true"
+            />
 
             Au cœur de Lons-le-Saunier
 
           </div>
 
-          <h2 className="font-display text-[clamp(48px,7vw,85px)] leading-[0.95]">
+          <h2
+            id="location-title"
+            className="font-display text-[clamp(48px,7vw,85px)] leading-[0.95]"
+          >
 
             NOUS <span className="text-brand-red">TROUVER.</span>
 
           </h2>
 
-          <p className="text-gray-500 text-base md:text-lg font-medium mt-5">
+          <p className="text-gray-600 text-base md:text-lg font-medium mt-5">
 
             Retrouvez-nous au 20 rue Georges Trouillot,
             à Lons-le-Saunier.
@@ -140,7 +155,10 @@ const Location: React.FC = () => {
 
                     <div className="w-20 h-20 rounded-full bg-brand-red text-white flex items-center justify-center mb-5 shadow-lg">
 
-                      <MapPin size={38} />
+                      <MapPin
+                        size={38}
+                        aria-hidden="true"
+                      />
 
                     </div>
 
@@ -150,7 +168,7 @@ const Location: React.FC = () => {
 
                     </h3>
 
-                    <p className="text-gray-500 text-sm font-medium">
+                    <p className="text-gray-600 text-sm font-medium">
 
                       20 rue Georges Trouillot
                       <br />
@@ -168,7 +186,7 @@ const Location: React.FC = () => {
 
                     </button>
 
-                    <p className="text-gray-500 text-[11px] mt-3 max-w-xs">
+                    <p className="text-gray-600 text-[11px] mt-3 max-w-xs">
 
                       L'affichage de la carte entraîne une
                       connexion au service externe Google Maps.
@@ -191,6 +209,7 @@ const Location: React.FC = () => {
                   <MapPin
                     size={24}
                     className="text-brand-red shrink-0"
+                    aria-hidden="true"
                   />
 
                   <div>
@@ -201,7 +220,7 @@ const Location: React.FC = () => {
 
                     </h3>
 
-                    <p className="text-gray-500 text-sm mt-1">
+                    <p className="text-gray-600 text-sm mt-1">
 
                       20 rue Georges Trouillot
                       <br />
@@ -217,10 +236,13 @@ const Location: React.FC = () => {
                   href={MAP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-brand-red text-white rounded-xl px-6 py-4 font-black text-sm flex items-center justify-center gap-3 shrink-0 hover:opacity-90 transition-opacity"
+                  className="bg-brand-red text-white rounded-xl px-6 py-4 font-black text-sm flex items-center justify-center gap-3 shrink-0 hover:bg-rose-700 transition-colors"
                 >
 
-                  <Navigation size={19} />
+                  <Navigation
+                    size={19}
+                    aria-hidden="true"
+                  />
 
                   Itinéraire
 
@@ -237,18 +259,21 @@ const Location: React.FC = () => {
 
               <a
                 href="tel:0384860875"
-                className="bg-brand-black text-white rounded-2xl p-5 flex items-center gap-4 hover:bg-brand-red transition-colors"
+                className="bg-brand-black text-white rounded-2xl p-5 flex items-center gap-4 hover:bg-rose-700 transition-colors"
               >
 
                 <div className="w-12 h-12 shrink-0 bg-white/10 rounded-xl flex items-center justify-center">
 
-                  <Phone size={23} />
+                  <Phone
+                    size={23}
+                    aria-hidden="true"
+                  />
 
                 </div>
 
                 <div>
 
-                  <span className="text-xs text-gray-300 font-bold">
+                  <span className="text-xs text-white font-bold">
 
                     Téléphone fixe
 
@@ -271,13 +296,16 @@ const Location: React.FC = () => {
 
                 <div className="w-12 h-12 shrink-0 bg-white text-brand-red rounded-xl flex items-center justify-center">
 
-                  <Smartphone size={23} />
+                  <Smartphone
+                    size={23}
+                    aria-hidden="true"
+                  />
 
                 </div>
 
                 <div>
 
-                  <span className="text-xs text-gray-500 font-bold">
+                  <span className="text-xs text-gray-600 font-bold">
 
                     Téléphone mobile
 
@@ -308,7 +336,10 @@ const Location: React.FC = () => {
 
                 <div className="w-14 h-14 bg-brand-red text-white rounded-2xl flex items-center justify-center shrink-0">
 
-                  <Clock size={28} />
+                  <Clock
+                    size={28}
+                    aria-hidden="true"
+                  />
 
                 </div>
 
@@ -320,7 +351,7 @@ const Location: React.FC = () => {
 
                   </h3>
 
-                  <p className="text-gray-500 text-xs mt-1">
+                  <p className="text-gray-600 text-xs mt-1">
 
                     Horaires de cette semaine
 
@@ -337,9 +368,12 @@ const Location: React.FC = () => {
 
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5">
 
-                  <div className="flex items-center gap-2 text-amber-700">
+                  <div className="flex items-center gap-2 text-amber-800">
 
-                    <Sun size={20} />
+                    <Sun
+                      size={20}
+                      aria-hidden="true"
+                    />
 
                     <span className="font-black text-sm">
 
@@ -365,7 +399,9 @@ const Location: React.FC = () => {
               {/* STATUT ACTUEL */}
 
               <div
+                role="status"
                 aria-live="polite"
+                aria-atomic="true"
                 className={`rounded-xl p-4 mb-6 border ${
                   status.isOpen
                     ? 'bg-green-50 border-green-100'
@@ -375,16 +411,19 @@ const Location: React.FC = () => {
 
                 <div className="flex items-center gap-2">
 
-                  <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                    status.isOpen
-                      ? 'bg-green-500 animate-pulse'
-                      : 'bg-red-500'
-                  }`} />
+                  <span
+                    aria-hidden="true"
+                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                      status.isOpen
+                        ? 'bg-green-500 motion-safe:animate-pulse'
+                        : 'bg-red-500'
+                    }`}
+                  />
 
                   <span className={`font-black text-sm ${
                     status.isOpen
-                      ? 'text-green-700'
-                      : 'text-brand-red'
+                      ? 'text-green-800'
+                      : 'text-rose-700'
                   }`}>
 
                     {status.label}
@@ -395,7 +434,7 @@ const Location: React.FC = () => {
 
                 {status.reason && (
 
-                  <p className="text-brand-red text-xs font-bold mt-2 pl-4">
+                  <p className="text-rose-700 text-xs font-bold mt-2 pl-4">
 
                     {status.reason}
 
@@ -433,7 +472,7 @@ const Location: React.FC = () => {
 
                       <span className={`text-sm font-bold ${
                         day.isToday
-                          ? 'text-brand-red'
+                          ? 'text-rose-700'
                           : 'text-brand-black'
                       }`}>
 
@@ -443,7 +482,7 @@ const Location: React.FC = () => {
 
                       {day.isToday && (
 
-                        <span className="block text-[9px] text-brand-red font-bold uppercase mt-1">
+                        <span className="block text-[9px] text-rose-700 font-bold uppercase mt-1">
 
                           Aujourd'hui
 
@@ -453,7 +492,7 @@ const Location: React.FC = () => {
 
                       {day.isExceptional && day.reason && (
 
-                        <span className="block text-[10px] text-brand-red font-medium mt-1">
+                        <span className="block text-[10px] text-rose-700 font-medium mt-1">
 
                           {day.reason}
 
@@ -486,8 +525,8 @@ const Location: React.FC = () => {
 
                         <span className={
                           day.isExceptional
-                            ? 'text-brand-red'
-                            : 'text-gray-400'
+                            ? 'text-rose-700'
+                            : 'text-gray-600'
                         }>
 
                           Fermé
@@ -507,7 +546,7 @@ const Location: React.FC = () => {
 
               {/* INFORMATIONS COMPLÉMENTAIRES */}
 
-              <p className="text-xs text-gray-500 leading-relaxed mt-6 pt-5 border-t border-gray-200">
+              <p className="text-xs text-gray-600 leading-relaxed mt-6 pt-5 border-t border-gray-200">
 
                 Nos horaires sont actualisés automatiquement
                 en fonction des périodes d'ouverture et des
@@ -524,9 +563,12 @@ const Location: React.FC = () => {
 
               <div className="mt-5 bg-red-50 border border-red-200 rounded-2xl p-5">
 
-                <div className="flex items-center gap-3 text-brand-red mb-4">
+                <div className="flex items-center gap-3 text-rose-700 mb-4">
 
-                  <CalendarDays size={23} />
+                  <CalendarDays
+                    size={23}
+                    aria-hidden="true"
+                  />
 
                   <h3 className="font-bold">
 
