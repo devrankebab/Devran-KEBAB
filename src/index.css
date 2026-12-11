@@ -234,3 +234,39 @@
   }
 
 }
+
+/* ==========================================
+   CORRECTIONS DES CONTRASTES WCAG
+   ========================================== */
+
+/* TEXTES GRIS DE LA CARTE */
+
+#menu .text-gray-500 {
+
+  color: #4B5563;
+
+}
+
+/* TEXTES ROUGES SUR FOND ROSE */
+
+.bg-red-100.text-brand-red {
+
+  color: #BE123C;
+
+}
+
+/* PRIX ET TEXTES ROUGES DE LA CARTE */
+
+#menu .text-brand-red {
+
+  color: #BE123C;
+
+}
+
+/* TEXTES BLANCS DES BOUTONS DE LA CARTE */
+
+#menu .bg-brand-red.text-white {
+
+  color: #FFFFFF;
+
+}
