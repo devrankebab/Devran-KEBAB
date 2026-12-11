@@ -134,7 +134,7 @@ const Navbar: React.FC = () => {
 
   ];
 
-  // NAVIGATION MOBILE COMPLÈTE
+  // NAVIGATION MOBILE
 
   const mobileLinks = [
 
@@ -285,7 +285,7 @@ const Navbar: React.FC = () => {
 
           </a>
 
-          {/* COMMANDES MOBILE */}
+          {/* BOUTONS MOBILE */}
 
           <div className="flex xl:hidden items-center gap-2">
 
@@ -350,7 +350,7 @@ const Navbar: React.FC = () => {
 
           <span className="text-[10px] text-gray-500">
 
-            — {status.detail}
+            · {status.detail}
 
           </span>
 
