@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -11,8 +11,24 @@ import FAQ from './components/FAQ';
 import Location from './components/Location';
 import Footer from './components/Footer';
 import StickyCall from './components/StickyCall';
+import CookieConsent from './components/CookieConsent';
+
+import {
+  setupAnalyticsTracking,
+  openCookiePreferences
+} from './config/analytics';
 
 function App() {
+
+  // SUIVI DES INTERACTIONS
+
+  useEffect(() => {
+
+    const cleanup = setupAnalyticsTracking();
+
+    return cleanup;
+
+  }, []);
 
   return (
 
@@ -52,8 +68,27 @@ function App() {
       {/* PIED DE PAGE */}
       <Footer />
 
+      {/* PRÉFÉRENCES DE CONFIDENTIALITÉ */}
+
+      <div className="bg-black text-center px-4 pt-3 pb-28 md:pb-5">
+
+        <button
+          type="button"
+          onClick={openCookiePreferences}
+          className="text-xs text-gray-400 hover:text-white underline underline-offset-4 transition-colors"
+        >
+
+          Préférences de confidentialité
+
+        </button>
+
+      </div>
+
       {/* NAVIGATION MOBILE */}
       <StickyCall />
+
+      {/* CONSENTEMENT AUX STATISTIQUES */}
+      <CookieConsent />
 
     </div>
 
