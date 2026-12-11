@@ -1,88 +1,324 @@
 import React from 'react';
-import { Instagram } from 'lucide-react';
-// Importation de ton logo pour le bas du site
+import {
+  Instagram,
+  Phone,
+  MapPin,
+  ArrowUp,
+  ArrowUpRight
+} from 'lucide-react';
+
 import logoHeader from '../logo-header.jpeg';
 
+const INSTAGRAM_URL =
+  'https://www.instagram.com/devrankebab/';
+
+const MAP_URL =
+  'https://www.google.com/maps/dir/?api=1&destination=20+Rue+Georges+Trouillot+39000+Lons-le-Saunier';
+
 const Footer: React.FC = () => {
+
+  const year = new Date().getFullYear();
+
+  const scrollTo = (id: string) => {
+
+    if (id === 'accueil') {
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+
+      return;
+
+    }
+
+    const element = document.getElementById(id);
+    const navbar = document.getElementById('site-navbar');
+
+    if (element) {
+
+      const offset = (navbar?.offsetHeight || 100) + 15;
+
+      window.scrollTo({
+        top:
+          element.getBoundingClientRect().top +
+          window.scrollY -
+          offset,
+        behavior: 'smooth'
+      });
+
+    }
+
+  };
+
+  const links = [
+
+    { label: 'Accueil', id: 'accueil' },
+    { label: 'Notre carte', id: 'menu' },
+    { label: 'Notre savoir-faire', id: 'features' },
+    { label: 'Notre histoire', id: 'histoire' },
+    { label: 'Avis clients', id: 'avis' },
+    { label: 'Questions fréquentes', id: 'faq' },
+    { label: 'Nous trouver', id: 'location' }
+
+  ];
+
   return (
-    <footer className="bg-[#0b0b0b] text-gray-400 py-16 border-t border-gray-900 font-sans">
-      <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-12 items-start">
-        
-        {/* SECTION GAUCHE : UNIQUEMENT TON IMAGE LOGO + INSTA AGRANDI */}
-        <div className="flex flex-col gap-6">
-          <div className="flex items-center">
-            <img 
-              src={logoHeader} 
-              alt="Devran Kebab" 
-              className="h-16 w-auto object-contain rounded-md shadow-sm" 
-            />
-          </div>
-          <p className="text-[11px] font-bold tracking-widest text-gray-500 uppercase leading-relaxed max-w-sm">
-            L'excellence du kebab traditionnel à Lons-le-Saunier. 100% veau mariné, 100% passion artisanale.
-          </p>
-          
-          {/* BOUTON INSTAGRAM NETTEMENT PLUS GRAND */}
-          <div className="flex gap-3 mt-2">
-            <a 
-              href="https://www.instagram.com/" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="w-14 h-14 rounded-2xl bg-gray-900/50 hover:bg-brand-red border border-gray-800/80 hover:border-brand-red flex items-center justify-center text-gray-400 hover:text-white transition-all duration-300 shadow-md hover:scale-105"
+
+    <footer className="relative bg-brand-black text-white pt-12 md:pt-16 pb-8 overflow-hidden">
+
+      {/* DÉCORATION DISCRÈTE */}
+
+      <div
+        className="absolute -bottom-40 -right-40 w-96 h-96 bg-brand-red opacity-10 rounded-full blur-[100px] pointer-events-none"
+        aria-hidden="true"
+      />
+
+      <div className="max-w-7xl mx-auto px-6 lg:px-4 relative">
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-12">
+
+          {/* IDENTITÉ DU RESTAURANT */}
+
+          <div className="lg:col-span-5">
+
+            <button
+              type="button"
+              onClick={() => scrollTo('accueil')}
+              aria-label="Retour à l'accueil"
+              className="inline-block"
             >
-              <Instagram size={26} />
-            </a>
-          </div>
-        </div>
 
-        {/* SECTION MILIEU : INFOS PRATIQUES */}
-        <div className="flex flex-col gap-6">
-          <h3 className="text-white font-black uppercase text-sm tracking-wider pb-2 border-b-2 border-brand-red w-fit">
-            Infos Pratiques
-          </h3>
-          <div className="flex flex-col gap-4 text-xs font-bold tracking-wide uppercase text-gray-400">
-            <div className="flex items-start gap-3">
-              <span className="text-brand-red mt-0.5">📍</span>
-              <p className="leading-relaxed text-gray-500">20 Rue Georges Trouillot, 39000 Lons-le-Saunier</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-brand-red">📞</span>
-              <a href="tel:0384860875" className="hover:text-white transition-colors text-gray-500">03 84 86 08 75</a>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="text-brand-red mt-0.5">🕒</span>
-              <div className="flex flex-col gap-1">
-                <p className="text-gray-500">Mar - Sam: 11h30 - 14h / 18h - 22h</p>
-                <p className="text-brand-red font-black text-[10px] tracking-wider">
-                  (Horaires d'été : 19h - 22h le soir)
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+              <img
+                src={logoHeader}
+                alt="Devran Kebab"
+                loading="lazy"
+                className="h-16 md:h-20 w-auto object-contain rounded-xl"
+              />
 
-        {/* SECTION DROITE : CITATION */}
-        <div className="flex flex-col gap-6">
-          <h3 className="text-white font-black uppercase text-sm tracking-wider pb-2 border-b-2 border-brand-red w-fit">
-            Fait pour durer
-          </h3>
-          <div className="bg-gray-900/30 border border-gray-900 p-6 rounded-2xl relative overflow-hidden group">
-            <div className="absolute top-0 left-0 w-1 h-full bg-brand-red"></div>
-            <p className="text-gray-400 italic text-xs leading-relaxed font-medium">
-              "Notre priorité est la qualité sans compromis. Venez découvrir le vrai goût du veau mariné maison, préparé avec respect pour la tradition."
+            </button>
+
+            <p className="text-gray-400 text-sm font-medium leading-relaxed mt-5 max-w-sm">
+
+              Votre restaurant de spécialités turques
+              à Lons-le-Saunier. Retrouvez le goût,
+              la qualité et la générosité dans chacune
+              de nos spécialités.
+
             </p>
+
+            {/* RÉSEAUX SOCIAUX */}
+
+            <div className="flex items-center gap-3 mt-6">
+
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Suivre Devran Kebab sur Instagram"
+                className="w-12 h-12 bg-white/10 border border-white/10 rounded-xl flex items-center justify-center hover:bg-brand-red hover:border-brand-red transition-colors"
+              >
+
+                <Instagram size={23} />
+
+              </a>
+
+              <span className="text-gray-400 text-xs font-medium">
+
+                Retrouvez-nous sur Instagram
+
+              </span>
+
+            </div>
+
           </div>
+
+
+          {/* LIENS RAPIDES */}
+
+          <div className="lg:col-span-3">
+
+            <h3 className="font-display text-2xl mb-5">
+
+              Navigation
+
+            </h3>
+
+            <div className="w-8 h-[3px] bg-brand-red mb-6" />
+
+            <nav
+              aria-label="Navigation du pied de page"
+              className="flex flex-col items-start gap-3"
+            >
+
+              {links.map(link => (
+
+                <button
+                  key={link.id}
+                  type="button"
+                  onClick={() => scrollTo(link.id)}
+                  className="text-gray-400 text-sm font-medium hover:text-white transition-colors flex items-center gap-2 group text-left"
+                >
+
+                  <span>{link.label}</span>
+
+                  <ArrowUpRight
+                    size={13}
+                    className="opacity-0 group-hover:opacity-100 text-brand-red transition-opacity"
+                    aria-hidden="true"
+                  />
+
+                </button>
+
+              ))}
+
+            </nav>
+
+          </div>
+
+
+          {/* COORDONNÉES */}
+
+          <div className="lg:col-span-4">
+
+            <h3 className="font-display text-2xl mb-5">
+
+              Contact
+
+            </h3>
+
+            <div className="w-8 h-[3px] bg-brand-red mb-6" />
+
+            <div className="space-y-5">
+
+              <a
+                href={MAP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-3 group"
+              >
+
+                <MapPin
+                  size={21}
+                  className="text-brand-red shrink-0"
+                />
+
+                <div>
+
+                  <p className="text-sm font-bold group-hover:text-brand-red transition-colors">
+
+                    20 rue Georges Trouillot
+
+                  </p>
+
+                  <p className="text-gray-400 text-sm mt-1">
+
+                    39000 Lons-le-Saunier
+
+                  </p>
+
+                </div>
+
+              </a>
+
+              <a
+                href="tel:0384860875"
+                className="flex items-center gap-3 hover:text-brand-red transition-colors"
+              >
+
+                <Phone
+                  size={20}
+                  className="text-brand-red shrink-0"
+                />
+
+                <span className="text-sm font-bold">
+
+                  03 84 86 08 75
+
+                </span>
+
+              </a>
+
+              <a
+                href="tel:0610915963"
+                className="flex items-center gap-3 hover:text-brand-red transition-colors"
+              >
+
+                <Phone
+                  size={20}
+                  className="text-brand-red shrink-0"
+                />
+
+                <span className="text-sm font-bold">
+
+                  06 10 91 59 63
+
+                </span>
+
+              </a>
+
+            </div>
+
+            {/* BOUTON DE COMMANDE */}
+
+            <a
+              href="tel:0384860875"
+              className="mt-7 bg-brand-red text-white px-6 py-4 rounded-xl font-black text-sm flex items-center justify-center gap-3 w-full sm:w-fit hover:opacity-90 active:scale-95 transition-all"
+            >
+
+              <Phone size={18} />
+
+              Commander par téléphone
+
+            </a>
+
+          </div>
+
+        </div>
+
+
+        {/* PARTIE INFÉRIEURE */}
+
+        <div className="border-t border-white/10 pt-7 flex flex-col sm:flex-row items-center justify-between gap-5">
+
+          <p className="text-gray-500 text-xs font-medium text-center sm:text-left">
+
+            © {year} Devran Kebab.
+            Tous droits réservés.
+
+          </p>
+
+          {/* RETOUR EN HAUT */}
+
+          <button
+            type="button"
+            onClick={() => scrollTo('accueil')}
+            className="flex items-center gap-3 text-gray-400 hover:text-white transition-colors"
+            aria-label="Retour en haut de page"
+          >
+
+            <span className="text-xs font-bold">
+
+              Retour en haut
+
+            </span>
+
+            <span className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center">
+
+              <ArrowUp size={19} />
+
+            </span>
+
+          </button>
+
         </div>
 
       </div>
 
-      {/* LIGNE TOUT EN BAS */}
-      <div className="max-w-7xl mx-auto px-4 mt-16 pt-8 border-t border-gray-900/60 text-center">
-        <p className="text-[9px] font-black tracking-[0.2em] text-gray-600 uppercase">
-          © DEVRAN KEBAB LONS-LE-SAUNIER • ARTISAN KEBABIER
-        </p>
-      </div>
     </footer>
+
   );
+
 };
 
 export default Footer;
