@@ -311,7 +311,7 @@ const Hero: React.FC = () => {
       {/* SIGNATURE ORDINATEUR */}
 
       <div
-        className="absolute bottom-8 left-10 hidden lg:flex items-center gap-3 opacity-20 select-none"
+        className="absolute bottom-8 left-10 hidden lg:flex items-center gap-3 opacity-60 select-none"
         aria-hidden="true"
       >
 
