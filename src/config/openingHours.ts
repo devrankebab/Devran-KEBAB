@@ -99,10 +99,41 @@ export const summerHours: WeeklySchedule = {
 };
 
 // ==========================================
+// HORAIRES EXCEPTIONNELS DE NOËL 2026
+// ==========================================
+
+export const christmasHours: WeeklySchedule = {
+
+  ...openingHours,
+
+  // Jeudi 24 décembre : ouvert uniquement le midi
+
+  4: [
+    { open: '11:30', close: '14:00' }
+  ],
+
+  // Vendredi 25 décembre : ouvert uniquement le soir
+
+  5: [
+    { open: '18:00', close: '22:00' }
+  ]
+
+};
+
+// ==========================================
 // PÉRIODES D'HORAIRES SPÉCIAUX
 // ==========================================
 
 export const specialSchedules: SpecialSchedule[] = [
+
+  // NOËL 2026
+
+  {
+    name: 'Horaires exceptionnels de Noël',
+    startDate: '2026-12-24',
+    endDate: '2026-12-25',
+    hours: christmasHours
+  },
 
   // EXEMPLE POUR L'ÉTÉ 2027 :
   //
@@ -124,8 +155,8 @@ export const exceptionalClosures: ExceptionalClosure[] = [
   // EXEMPLE DE FERMETURE EXCEPTIONNELLE :
   //
   // {
-  //   startDate: '2026-12-25',
-  //   endDate: '2026-12-25',
+  //   startDate: '2027-01-01',
+  //   endDate: '2027-01-01',
   //   reason: 'Fermeture exceptionnelle'
   // },
 
