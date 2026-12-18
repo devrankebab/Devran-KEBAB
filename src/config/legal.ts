@@ -4,6 +4,8 @@
 
 export const LEGAL = {
 
+  // IDENTIFICATION DE L'ENTREPRISE
+
   companyName: 'DEVRAN KEBAB',
 
   legalForm: 'Société par actions simplifiée (SAS)',
@@ -36,15 +38,20 @@ export const LEGAL = {
 
   digitalManager: 'Devran ONAL',
 
-  // À compléter après vérification du contrat de médiation.
+  // MÉDIATION DE LA CONSOMMATION
+  // À compléter après adhésion à un dispositif de médiation.
 
   mediator: {
+
     name: '',
+
     address: '',
+
     website: ''
+
   },
 
-  // HÉBERGEMENT
+  // HÉBERGEMENT DU SITE INTERNET
 
   hosting: {
 
@@ -64,7 +71,7 @@ export const LEGAL = {
 
   },
 
-  // CONFIDENTIALITÉ
+  // CONFIDENTIALITÉ ET PROTECTION DES DONNÉES
 
   privacy: {
 
@@ -77,11 +84,18 @@ export const LEGAL = {
 
     cnilUrl: 'https://www.cnil.fr/',
 
-    // À renseigner selon les paramètres GA4.
-    analyticsRetention: ''
+    analyticsRetention: '14 mois',
+
+    analyticsEventRetention: '14 mois',
+
+    analyticsUserRetention: '14 mois',
+
+    analyticsResetOnNewActivity: false
 
   },
 
-  lastUpdated: '11 décembre 2026'
+  // DERNIÈRE MISE À JOUR
+
+  lastUpdated: '19 décembre 2026'
 
 };
