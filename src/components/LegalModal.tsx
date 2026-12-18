@@ -60,6 +60,7 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
   const hasMediator = Boolean(
     LEGAL.mediator.name &&
+    LEGAL.mediator.address &&
     LEGAL.mediator.website
   );
 
@@ -156,6 +157,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
             <>
 
+              {/* IDENTIFICATION DE L'ENTREPRISE */}
+
               <section className={sectionClass}>
 
                 <h3 className={headingClass}>
@@ -226,6 +229,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
               </section>
 
+              {/* RESPONSABLES DU SITE */}
+
               <section className={sectionClass}>
 
                 <h3 className={headingClass}>
@@ -259,6 +264,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
                 </p>
 
               </section>
+
+              {/* HÉBERGEMENT */}
 
               <section className={sectionClass}>
 
@@ -301,6 +308,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
               </section>
 
+              {/* PROPRIÉTÉ INTELLECTUELLE */}
+
               <section className={sectionClass}>
 
                 <h3 className={headingClass}>
@@ -324,6 +333,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
                 </p>
 
               </section>
+
+              {/* SIMULATEUR DE COMMANDE */}
 
               <section className={sectionClass}>
 
@@ -352,6 +363,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
               </section>
 
+              {/* MÉDIATION */}
+
               <section className={sectionClass}>
 
                 <h3 className={headingClass}>
@@ -366,10 +379,15 @@ const LegalModal: React.FC<LegalModalProps> = ({
                   peut contacter directement Devran Kebab
                   par téléphone ou par courrier électronique.
 
+                </p>
+
+                <p className="mt-3">
+
                   En cas de litige non résolu à l'amiable,
                   le consommateur dispose du droit de recourir
                   gratuitement à un médiateur de la
-                  consommation compétent.
+                  consommation compétent, dans les conditions
+                  prévues par le Code de la consommation.
 
                 </p>
 
@@ -408,6 +426,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
             <>
 
+              {/* RESPONSABLE DU TRAITEMENT */}
+
               <section className={sectionClass}>
 
                 <h3 className={headingClass}>
@@ -420,8 +440,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
                   Le responsable du traitement des données
                   personnelles liées au site est la société
-                  Devran Kebab, située au 20 rue Georges
-                  Trouillot, 39000 Lons-le-Saunier.
+                  {` ${LEGAL.companyName}`}, située au
+                  {` ${LEGAL.address}, ${LEGAL.postalCode} ${LEGAL.city}`}.
 
                 </p>
 
@@ -441,6 +461,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
                 </p>
 
               </section>
+
+              {/* DONNÉES ET FINALITÉS */}
 
               <section className={sectionClass}>
 
@@ -475,7 +497,20 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
                 </p>
 
+                <p className="mt-3">
+
+                  Le traitement des données techniques
+                  strictement nécessaires au fonctionnement
+                  et à la sécurité du site repose sur
+                  l'intérêt légitime de Devran Kebab à
+                  assurer la disponibilité, la maintenance
+                  et la protection de son site internet.
+
+                </p>
+
               </section>
+
+              {/* STOCKAGE LOCAL DU PANIER */}
 
               <section className={sectionClass}>
 
@@ -496,30 +531,53 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
                 <p className="mt-3">
 
-                  Ces informations servent à maintenir
-                  votre simulation de commande. Elles
-                  ne sont pas automatiquement transmises
-                  au restaurant ou à Google Analytics.
+                  Ces informations permettent de conserver
+                  votre simulation de commande. Aucune
+                  commande n'est automatiquement transmise
+                  au restaurant.
 
                 </p>
 
                 <p className="mt-3">
 
-                  Vous pouvez les supprimer en vidant
-                  votre panier ou en effaçant les données
-                  du site dans votre navigateur.
+                  Avec votre consentement, certaines
+                  informations relatives aux produits
+                  sélectionnés, aux quantités, au mode de
+                  consommation et aux montants estimés
+                  peuvent être transmises à Google Analytics
+                  à des fins statistiques.
 
                 </p>
 
                 <p className="mt-3">
 
-                  Ce stockage est utilisé pour fournir
+                  Les précisions personnelles et les textes
+                  libres saisis dans le panier ne sont pas
+                  inclus dans les événements statistiques
+                  programmés.
+
+                </p>
+
+                <p className="mt-3">
+
+                  Vous pouvez supprimer les informations
+                  conservées localement en vidant votre
+                  panier ou en effaçant les données du site
+                  dans votre navigateur.
+
+                </p>
+
+                <p className="mt-3">
+
+                  Ce stockage local est utilisé pour fournir
                   la fonctionnalité demandée par
                   l'utilisateur.
 
                 </p>
 
               </section>
+
+              {/* GOOGLE ANALYTICS */}
 
               <section className={sectionClass}>
 
@@ -532,9 +590,17 @@ const LegalModal: React.FC<LegalModalProps> = ({
                 <p>
 
                   Avec votre consentement, nous utilisons
-                  Google Analytics 4 pour mesurer la
-                  fréquentation du site et améliorer
-                  son ergonomie.
+                  {` ${LEGAL.privacy.analyticsProvider}`} pour
+                  mesurer la fréquentation du site,
+                  comprendre les comportements de navigation
+                  et améliorer son ergonomie.
+
+                </p>
+
+                <p className="mt-3">
+
+                  Les informations statistiques collectées
+                  peuvent notamment concerner :
 
                 </p>
 
@@ -552,11 +618,24 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
                   <li>Interactions avec le panier.</li>
 
-                  <li>Produits sélectionnés et montants estimés.</li>
+                  <li>Produits sélectionnés et quantités.</li>
+
+                  <li>Montants estimés des paniers.</li>
+
+                  <li>Mode de consommation sélectionné.</li>
 
                   <li>Clics vers les réseaux sociaux, les avis et les itinéraires.</li>
 
                 </ul>
+
+                <p className="mt-3">
+
+                  Les montants des paniers correspondent
+                  uniquement à des simulations et ne
+                  constituent pas des transactions
+                  commerciales réalisées en ligne.
+
+                </p>
 
                 <p className="mt-3">
 
@@ -575,18 +654,56 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
                 </p>
 
-                {LEGAL.privacy.analyticsRetention && (
+                <p className="mt-3">
+
+                  Les données événementielles associées
+                  aux identifiants sont conservées pendant{' '}
+
+                  <strong>
+
+                    {LEGAL.privacy.analyticsEventRetention}
+
+                  </strong>.
+
+                </p>
+
+                <p className="mt-3">
+
+                  Les données utilisateur concernées par
+                  les paramètres de conservation de
+                  Google Analytics sont conservées pendant{' '}
+
+                  <strong>
+
+                    {LEGAL.privacy.analyticsUserRetention}
+
+                  </strong>.
+
+                </p>
+
+                {!LEGAL.privacy.analyticsResetOnNewActivity && (
 
                   <p className="mt-3">
 
-                    Durée de conservation des données
-                    événementielles :{' '}
-
-                    {LEGAL.privacy.analyticsRetention}.
+                    La durée de conservation des données
+                    utilisateur n'est pas automatiquement
+                    prolongée lors d'une nouvelle activité.
 
                   </p>
 
                 )}
+
+                <p className="mt-3">
+
+                  Ces durées permettent notamment d'analyser
+                  l'évolution annuelle de la fréquentation,
+                  les tendances saisonnières et les
+                  performances marketing du site.
+
+                  Les rapports statistiques agrégés peuvent
+                  rester disponibles au-delà de ces durées.
+
+                </p>
 
                 <a
                   href={LEGAL.privacy.googlePrivacyUrl}
@@ -600,6 +717,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
                 </a>
 
               </section>
+
+              {/* GESTION DES COOKIES */}
 
               <section className={sectionClass}>
 
@@ -626,6 +745,16 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
                 </p>
 
+                <p className="mt-3">
+
+                  Le retrait de votre consentement
+                  interrompt les futures collectes
+                  statistiques soumises à ce consentement.
+                  Il ne remet pas en cause la licéité des
+                  traitements effectués avant son retrait.
+
+                </p>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -643,6 +772,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
                 </button>
 
               </section>
+
+              {/* SERVICES EXTERNES */}
 
               <section className={sectionClass}>
 
@@ -669,9 +800,15 @@ const LegalModal: React.FC<LegalModalProps> = ({
                   uniquement lorsque vous demandez son
                   affichage.
 
+                  Ce chargement peut entraîner la
+                  transmission de données techniques
+                  à Google.
+
                 </p>
 
               </section>
+
+              {/* DESTINATAIRES ET TRANSFERTS */}
 
               <section className={sectionClass}>
 
@@ -693,9 +830,30 @@ const LegalModal: React.FC<LegalModalProps> = ({
 
                 <p className="mt-3">
 
+                  Les personnes habilitées au sein de
+                  Devran Kebab peuvent consulter les
+                  statistiques nécessaires à la gestion
+                  et à l'amélioration du site.
+
+                </p>
+
+                <p className="mt-3">
+
                   Ces traitements peuvent impliquer
                   des transferts de données en dehors
                   de l'Union européenne.
+
+                </p>
+
+                <p className="mt-3">
+
+                  Ces transferts sont soumis aux exigences
+                  du RGPD relatives à la protection des
+                  données personnelles.
+
+                  Vous pouvez nous contacter pour obtenir
+                  des informations complémentaires sur
+                  les garanties applicables.
 
                 </p>
 
@@ -711,6 +869,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
                 </a>
 
               </section>
+
+              {/* DROITS DES UTILISATEURS */}
 
               <section className={sectionClass}>
 
@@ -755,7 +915,9 @@ const LegalModal: React.FC<LegalModalProps> = ({
                 <p className="mt-4">
 
                   Vous pouvez également introduire une
-                  réclamation auprès de la CNIL.
+                  réclamation auprès de la Commission
+                  nationale de l'informatique et des
+                  libertés (CNIL).
 
                 </p>
 
@@ -775,6 +937,8 @@ const LegalModal: React.FC<LegalModalProps> = ({
             </>
 
           )}
+
+          {/* DATE DE MISE À JOUR */}
 
           <p className="text-xs text-gray-400">
 
