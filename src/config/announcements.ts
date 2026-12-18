@@ -23,12 +23,20 @@ type Announcement = {
 // ==========================================
 
 export const announcement: Announcement = {
-  enabled: false,
-  type: 'information',
-  title: '',
-  message: '',
-  startDate: '',
-  endDate: ''
+
+  enabled: true,
+
+  type: 'hours',
+
+  title: 'Horaires exceptionnels de Noël',
+
+  message:
+    'Fermé le 24 décembre au soir et le 25 décembre à midi. Toute l’équipe de Devran Kebab vous souhaite de belles fêtes !',
+
+  startDate: '2026-12-19',
+
+  endDate: '2026-12-25'
+
 };
 
 // ==========================================
@@ -36,6 +44,7 @@ export const announcement: Announcement = {
 // ==========================================
 
 export const getActiveAnnouncement = (now = new Date()) => {
+
   if (!announcement.enabled) {
     return null;
   }
@@ -56,4 +65,5 @@ export const getActiveAnnouncement = (now = new Date()) => {
   }
 
   return announcement;
+
 };
