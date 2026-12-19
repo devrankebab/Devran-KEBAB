@@ -121,6 +121,28 @@ export const christmasHours: WeeklySchedule = {
 };
 
 // ==========================================
+// HORAIRES EXCEPTIONNELS DU NOUVEL AN
+// ==========================================
+
+export const newYearHours: WeeklySchedule = {
+
+  ...openingHours,
+
+  // Jeudi 31 décembre 2026 : ouvert uniquement le midi
+
+  4: [
+    { open: '11:30', close: '14:00' }
+  ],
+
+  // Vendredi 1er janvier 2027 : ouvert uniquement le soir
+
+  5: [
+    { open: '18:00', close: '22:00' }
+  ]
+
+};
+
+// ==========================================
 // PÉRIODES D'HORAIRES SPÉCIAUX
 // ==========================================
 
@@ -133,6 +155,15 @@ export const specialSchedules: SpecialSchedule[] = [
     startDate: '2026-12-24',
     endDate: '2026-12-25',
     hours: christmasHours
+  },
+
+  // NOUVEL AN 2026-2027
+
+  {
+    name: 'Horaires exceptionnels du Nouvel An',
+    startDate: '2026-12-31',
+    endDate: '2027-01-01',
+    hours: newYearHours
   },
 
   // EXEMPLE POUR L'ÉTÉ 2027 :
@@ -155,8 +186,8 @@ export const exceptionalClosures: ExceptionalClosure[] = [
   // EXEMPLE DE FERMETURE EXCEPTIONNELLE :
   //
   // {
-  //   startDate: '2027-01-01',
-  //   endDate: '2027-01-01',
+  //   startDate: '2027-02-02',
+  //   endDate: '2027-02-02',
   //   reason: 'Fermeture exceptionnelle'
   // },
 
