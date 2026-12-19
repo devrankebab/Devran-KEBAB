@@ -73,6 +73,100 @@ function App() {
 
   }, []);
 
+  // GESTION DES LIENS DIRECTS VERS LES SECTIONS
+
+  useEffect(() => {
+
+    let timeoutId: number | undefined;
+    let attempts = 0;
+
+    const scrollToSection = () => {
+
+      const hash = window.location.hash;
+
+      if (!hash || hash === '#') return;
+
+      let sectionId: string;
+
+      try {
+
+        sectionId = decodeURIComponent(
+          hash.substring(1)
+        );
+
+      } catch {
+
+        return;
+
+      }
+
+      const section =
+        document.getElementById(sectionId);
+
+      if (
+        section &&
+        section.getAttribute('aria-hidden') !== 'true'
+      ) {
+
+        section.scrollIntoView({
+          behavior: 'instant',
+          block: 'start'
+        });
+
+        return;
+
+      }
+
+      if (attempts < 30) {
+
+        attempts++;
+
+        timeoutId = window.setTimeout(
+          scrollToSection,
+          100
+        );
+
+      }
+
+    };
+
+    const handleHashChange = () => {
+
+      window.clearTimeout(timeoutId);
+
+      attempts = 0;
+
+      timeoutId = window.setTimeout(
+        scrollToSection,
+        100
+      );
+
+    };
+
+    // Accès direct depuis un lien externe
+
+    handleHashChange();
+
+    // Navigation entre les sections
+
+    window.addEventListener(
+      'hashchange',
+      handleHashChange
+    );
+
+    return () => {
+
+      window.clearTimeout(timeoutId);
+
+      window.removeEventListener(
+        'hashchange',
+        handleHashChange
+      );
+
+    };
+
+  }, []);
+
   return (
 
     <div className="flex flex-col min-h-screen">
