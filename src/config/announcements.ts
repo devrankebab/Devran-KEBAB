@@ -2,6 +2,8 @@
 // DEVRAN KEBAB — GESTION DES ANNONCES
 // ==========================================
 
+import { getParisDate } from './openingHours';
+
 type AnnouncementType =
   | 'closure'
   | 'information'
@@ -19,7 +21,7 @@ type Announcement = {
 };
 
 // ==========================================
-// CONFIGURATION DE L'ANNONCE
+// ANNONCE DE NOËL 2026
 // ==========================================
 
 export const announcement: Announcement = {
@@ -40,30 +42,73 @@ export const announcement: Announcement = {
 };
 
 // ==========================================
+// CONFIGURATION DES ANNONCES PROGRAMMÉES
+// ==========================================
+
+export const announcements: Announcement[] = [
+
+  // NOËL 2026
+
+  announcement,
+
+  // NOUVEL AN 2026-2027
+
+  {
+
+    enabled: true,
+
+    type: 'hours',
+
+    title: 'Horaires exceptionnels du Nouvel An',
+
+    message:
+      'Fermé le 31 décembre au soir et le 1er janvier à midi. Toute l’équipe de Devran Kebab vous souhaite une excellente année 2027 !',
+
+    startDate: '2026-12-26',
+
+    endDate: '2027-01-01'
+
+  },
+
+  // EXEMPLE POUR UNE FUTURE ANNONCE :
+  //
+  // {
+  //   enabled: true,
+  //   type: 'information',
+  //   title: 'Titre de votre annonce',
+  //   message: 'Votre message',
+  //   startDate: '2027-02-01',
+  //   endDate: '2027-02-07'
+  // },
+
+];
+
+// ==========================================
 // AFFICHAGE AUTOMATIQUE
 // ==========================================
 
-export const getActiveAnnouncement = (now = new Date()) => {
+export const getActiveAnnouncement = (
+  now = new Date()
+): Announcement | null => {
 
-  if (!announcement.enabled) {
-    return null;
-  }
+  const today = getParisDate(now);
 
-  const today = new Intl.DateTimeFormat('fr-CA', {
-    timeZone: 'Europe/Paris',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).format(now);
+  return announcements.find(item => {
 
-  if (announcement.startDate && today < announcement.startDate) {
-    return null;
-  }
+    if (!item.enabled) {
+      return false;
+    }
 
-  if (announcement.endDate && today > announcement.endDate) {
-    return null;
-  }
+    if (item.startDate && today < item.startDate) {
+      return false;
+    }
 
-  return announcement;
+    if (item.endDate && today > item.endDate) {
+      return false;
+    }
+
+    return true;
+
+  }) || null;
 
 };
