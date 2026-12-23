@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+
 import {
   Home,
   UtensilsCrossed,
@@ -7,20 +7,78 @@ import {
   MapPin
 } from 'lucide-react';
 
+// ==========================================
+// DEVRAN KEBAB - NAVIGATION MOBILE
+// ==========================================
+
+type ActiveSection =
+  | 'accueil'
+  | 'menu'
+  | 'location'
+  | '';
+
+// ==========================================
+// COMPOSANT PRINCIPAL
+// ==========================================
+
 const StickyCall: React.FC = () => {
 
-  const [activeSection, setActiveSection] = useState('accueil');
+  const [activeSection, setActiveSection] =
+    useState<ActiveSection>('accueil');
+
+  // ==========================================
+  // DÉTECTION DE LA SECTION ACTIVE
+  // ==========================================
 
   useEffect(() => {
 
-    const handleScroll = () => {
+    let animationFrame = 0;
 
-      const menu = document.getElementById('menu');
-      const navbar = document.getElementById('site-navbar');
-      const offset = (navbar?.offsetHeight || 100) + 40;
+    const updateActiveSection = () => {
 
-      if (menu && menu.getBoundingClientRect().top <= offset &&
-          menu.getBoundingClientRect().bottom > offset) {
+      const hash = window.location.hash;
+
+      if (hash === '#location') {
+
+        setActiveSection('location');
+
+        return;
+
+      }
+
+      if (
+        [
+          '#horaires',
+          '#hours',
+          '#avis',
+          '#reviews',
+          '#histoire',
+          '#history',
+          '#features',
+          '#faq'
+        ].includes(hash)
+      ) {
+
+        setActiveSection('');
+
+        return;
+
+      }
+
+      const menu =
+        document.getElementById('menu');
+
+      const navbar =
+        document.getElementById('site-navbar');
+
+      const offset =
+        (navbar?.offsetHeight || 100) + 40;
+
+      if (
+        menu &&
+        menu.getBoundingClientRect().top <= offset &&
+        menu.getBoundingClientRect().bottom > offset
+      ) {
 
         setActiveSection('menu');
 
@@ -36,163 +94,255 @@ const StickyCall: React.FC = () => {
 
     };
 
-    handleScroll();
+    const handleScroll = () => {
 
-    window.addEventListener('scroll', handleScroll, {
-      passive: true
-    });
+      window.cancelAnimationFrame(animationFrame);
+
+      animationFrame = window.requestAnimationFrame(
+        updateActiveSection
+      );
+
+    };
+
+    updateActiveSection();
+
+    window.addEventListener(
+      'scroll',
+      handleScroll,
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'hashchange',
+      updateActiveSection
+    );
+
+    window.addEventListener(
+      'resize',
+      handleScroll
+    );
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+
+      window.cancelAnimationFrame(animationFrame);
+
+      window.removeEventListener(
+        'scroll',
+        handleScroll
+      );
+
+      window.removeEventListener(
+        'hashchange',
+        updateActiveSection
+      );
+
+      window.removeEventListener(
+        'resize',
+        handleScroll
+      );
+
     };
 
   }, []);
 
-  const scrollTo = (id: string) => {
+  // ==========================================
+  // NAVIGATION ENTRE LES SECTIONS
+  // ==========================================
 
-    if (id === 'accueil') {
+  const handleNavigation = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    id: 'accueil' | 'menu' | 'location'
+  ) => {
 
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      });
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
 
       return;
 
     }
 
-    const element = document.getElementById(id);
-    const navbar = document.getElementById('site-navbar');
+    event.preventDefault();
 
-    if (element) {
+    setActiveSection(id);
 
-      const offset = (navbar?.offsetHeight || 100) + 10;
+    const targetHash = `#${id}`;
 
-      window.scrollTo({
-        top:
-          element.getBoundingClientRect().top +
-          window.scrollY -
-          offset,
-        behavior: 'smooth'
-      });
+    if (window.location.hash !== targetHash) {
+
+      window.location.hash = id;
+
+    } else {
+
+      window.dispatchEvent(
+        new HashChangeEvent('hashchange')
+      );
 
     }
 
   };
 
+  // ==========================================
+  // STYLE DES BOUTONS
+  // ==========================================
+
+  const getButtonClass = (id: ActiveSection) => {
+
+    return `flex min-h-[56px] min-w-0 flex-col
+      items-center justify-center gap-1
+      rounded-xl px-1 py-2 transition-colors ${
+        activeSection === id
+
+          ? 'bg-red-50 text-brand-red'
+
+          : 'text-gray-600 hover:bg-gray-50 hover:text-brand-red'
+      }`;
+
+  };
+
+  // ==========================================
+  // AFFICHAGE
+  // ==========================================
+
   return (
 
     <>
 
-      {/* Espace pour éviter de masquer le bas du site */}
+      {/* ESPACE DE SÉCURITÉ EN BAS DE PAGE */}
 
       <div
-        className="md:hidden shrink-0"
+        className="shrink-0 md:hidden"
         style={{
-          height: 'calc(96px + env(safe-area-inset-bottom))'
+          height:
+            'calc(80px + env(safe-area-inset-bottom, 0px))'
         }}
         aria-hidden="true"
       />
 
-      {/* NAVIGATION MOBILE */}
+      {/* NAVIGATION MOBILE FIXE */}
 
-      <motion.nav
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5 }}
+      <nav
         aria-label="Navigation mobile rapide"
-        className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white border-t border-gray-100 shadow-[0_-8px_35px_rgba(0,0,0,0.10)]"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.07)] md:hidden"
         style={{
-          paddingBottom: 'env(safe-area-inset-bottom)'
+          paddingBottom:
+            'env(safe-area-inset-bottom, 0px)'
         }}
       >
 
-        <div className="grid grid-cols-4 items-center gap-1 px-2 py-3">
+        <div className="mx-auto grid max-w-lg grid-cols-4 items-center gap-1.5 px-3 py-2">
 
           {/* ACCUEIL */}
 
-          <button
-            type="button"
-            onClick={() => scrollTo('accueil')}
-            aria-current={
-              activeSection === 'accueil' ? 'location' : undefined
-            }
-            className={`flex flex-col items-center justify-center gap-1.5 py-2 rounded-xl transition-colors ${
-              activeSection === 'accueil'
-                ? 'text-brand-red'
-                : 'text-gray-500'
-            }`}
-          >
-
-            <Home size={23} strokeWidth={2} />
-
-            <span className="text-[10px] font-black uppercase tracking-wide">
-              Accueil
-            </span>
-
-          </button>
-
-
-          {/* CARTE */}
-
-          <button
-            type="button"
-            onClick={() => scrollTo('menu')}
-            aria-current={
-              activeSection === 'menu' ? 'location' : undefined
-            }
-            className={`flex flex-col items-center justify-center gap-1.5 py-2 rounded-xl transition-colors ${
-              activeSection === 'menu'
-                ? 'text-brand-red'
-                : 'text-gray-500'
-            }`}
-          >
-
-            <UtensilsCrossed size={23} strokeWidth={2} />
-
-            <span className="text-[10px] font-black uppercase tracking-wide">
-              La carte
-            </span>
-
-          </button>
-
-
-          {/* COMMANDER */}
-
           <a
-            href="tel:0384860875"
-            className="flex flex-col items-center justify-center gap-1 bg-brand-red text-white rounded-2xl py-3 px-1 shadow-lg active:scale-95 transition-transform"
+            href="#accueil"
+            onClick={event =>
+              handleNavigation(event, 'accueil')
+            }
+            aria-current={
+              activeSection === 'accueil'
+                ? 'location'
+                : undefined
+            }
+            className={getButtonClass('accueil')}
           >
 
-            <Phone size={23} strokeWidth={2.5} />
+            <Home
+              size={22}
+              strokeWidth={2}
+              aria-hidden="true"
+            />
 
-            <span className="text-[9px] font-black uppercase">
-              Commander
+            <span className="text-[10px] font-bold">
+
+              Accueil
+
             </span>
 
           </a>
 
-
-          {/* ITINERAIRE */}
+          {/* CARTE INTERACTIVE */}
 
           <a
-            href="https://www.google.com/maps/dir/?api=1&destination=20+Rue+Georges+Trouillot+39000+Lons-le-Saunier"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex flex-col items-center justify-center gap-1.5 py-2 rounded-xl text-gray-500 hover:text-brand-red transition-colors"
+            href="#menu"
+            onClick={event =>
+              handleNavigation(event, 'menu')
+            }
+            aria-current={
+              activeSection === 'menu'
+                ? 'location'
+                : undefined
+            }
+            className={getButtonClass('menu')}
           >
 
-            <MapPin size={23} strokeWidth={2} />
+            <UtensilsCrossed
+              size={22}
+              strokeWidth={2}
+              aria-hidden="true"
+            />
 
-            <span className="text-[10px] font-black uppercase tracking-wide">
-              Itinéraire
+            <span className="text-[10px] font-bold">
+
+              La carte
+
+            </span>
+
+          </a>
+
+          {/* COMMANDE TÉLÉPHONIQUE */}
+
+          <a
+            href="tel:0384860875"
+            aria-label="Commander par téléphone au 03 84 86 08 75"
+            className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-brand-red px-1 py-2 text-white shadow-sm transition-colors hover:bg-rose-700 active:scale-[0.98]"
+          >
+
+            <Phone
+              size={22}
+              strokeWidth={2.3}
+              aria-hidden="true"
+            />
+
+            <span className="text-[10px] font-bold">
+
+              Commander
+
+            </span>
+
+          </a>
+
+          {/* LOCALISATION */}
+
+          <a
+            href="#location"
+            onClick={event =>
+              handleNavigation(event, 'location')
+            }
+            aria-haspopup="dialog"
+            className={getButtonClass('location')}
+          >
+
+            <MapPin
+              size={22}
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+
+            <span className="text-[10px] font-bold">
+
+              Nous trouver
+
             </span>
 
           </a>
 
         </div>
 
-      </motion.nav>
+      </nav>
 
     </>
 
