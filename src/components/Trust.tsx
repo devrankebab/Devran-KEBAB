@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 
 import {
   Star,
@@ -9,354 +8,286 @@ import {
   Quote
 } from 'lucide-react';
 
+// ==========================================
+// DEVRAN KEBAB - AVIS CLIENTS
+// ==========================================
+
 const GOOGLE_URL =
   'https://www.google.com/maps/search/?api=1&query=Devran+Kebab+20+Rue+Georges+Trouillot+Lons-le-Saunier';
 
 const GOOGLE_REVIEW_URL =
   'https://g.page/r/CQFysekwAdeKEAE/review';
 
+// ==========================================
+// CONFIGURATION DE LA NOTE GOOGLE
+// ==========================================
+
+const GOOGLE_RATING = 4.7;
+
+// ==========================================
+// COMPOSANT PRINCIPAL
+// ==========================================
+
 const Trust: React.FC = () => {
 
-  const rating = 4.7;
-
   const formattedRating =
-    rating.toLocaleString('fr-FR');
-
-  const reduceMotion = useReducedMotion();
+    GOOGLE_RATING.toLocaleString('fr-FR');
 
   return (
 
     <section
       id="avis"
-      aria-labelledby="trust-title"
-      className="relative py-16 md:py-32 bg-white overflow-hidden scroll-mt-36"
+      aria-label="Avis Google de Devran Kebab"
+      className="space-y-4"
     >
 
-      {/* DÉCORATION DE FOND */}
+      {/* NOTE GOOGLE */}
 
-      <div
-        className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-red-50 blur-3xl opacity-60 pointer-events-none"
-        aria-hidden="true"
-      />
+      <div className="relative overflow-hidden rounded-2xl bg-brand-black p-5 text-white sm:p-7">
 
-      <div className="max-w-7xl mx-auto px-5 lg:px-4 relative">
+        <Quote
+          size={150}
+          className="pointer-events-none absolute -bottom-8 -right-6 text-white opacity-5"
+          aria-hidden="true"
+        />
 
-        {/* EN-TÊTE */}
+        <div className="relative">
 
-        <motion.div
-          initial={
-            reduceMotion
-              ? false
-              : { opacity: 0, y: 25 }
-          }
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.6
-          }}
-          className="max-w-3xl mb-10 md:mb-16"
-        >
+          {/* EN-TÊTE */}
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-red-100 text-brand-red rounded-full text-[10px] font-black uppercase tracking-widest mb-6">
+          <div className="flex items-center justify-between gap-3">
 
-            <Heart
-              size={13}
-              aria-hidden="true"
-            />
+            <span className="text-[11px] font-bold uppercase tracking-widest text-gray-300">
 
-            Votre confiance, notre fierté
-
-          </div>
-
-          <h2
-            id="trust-title"
-            className="font-display text-[clamp(42px,6vw,80px)] leading-[0.95] text-brand-black"
-          >
-
-            MERCI POUR
-
-            <br />
-
-            <span className="text-brand-red">
-
-              VOTRE CONFIANCE.
+              Notre note Google
 
             </span>
 
-          </h2>
+            <span className="rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold text-white">
 
-          <p className="text-gray-600 text-base md:text-lg font-medium leading-relaxed mt-6 max-w-xl">
+              Avis clients
 
-            Votre satisfaction est notre plus belle récompense.
-            Merci à tous ceux qui partagent leur expérience
-            chez Devran Kebab.
+            </span>
+
+          </div>
+
+          {/* NOTE ACCESSIBLE */}
+
+          <p className="sr-only">
+
+            Note de {formattedRating} étoiles sur 5.
 
           </p>
 
-        </motion.div>
+          {/* NOTE ET ÉTOILES */}
 
-
-        {/* NOTE GOOGLE */}
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-
-          <motion.div
-            initial={
-              reduceMotion
-                ? false
-                : { opacity: 0, y: 25 }
-            }
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.6
-            }}
-            className="lg:col-span-5 bg-brand-black text-white rounded-[2rem] md:rounded-[2.5rem] p-8 md:p-12 relative overflow-hidden"
+          <div
+            className="mt-5 flex flex-wrap items-center justify-between gap-4"
+            aria-hidden="true"
           >
 
-            <Quote
-              size={160}
-              className="absolute -right-8 -bottom-8 text-white opacity-5 pointer-events-none"
-              aria-hidden="true"
-            />
+            <div className="flex items-end gap-2">
 
-            <div className="relative">
+              <span className="font-display text-7xl leading-none sm:text-8xl">
 
-              <span className="text-xs font-black uppercase tracking-[0.2em] text-gray-300">
-
-                Notre note Google
+                {formattedRating}
 
               </span>
 
-              {/* NOTE ACCESSIBLE */}
+              <span className="mb-1 font-display text-3xl text-gray-400">
 
-              <p className="sr-only">
+                /5
 
-                Note de {formattedRating} étoiles sur 5.
+              </span>
 
-              </p>
+            </div>
 
-              <div
-                className="flex items-end gap-3 mt-4"
-                aria-hidden="true"
-              >
+            {/* ÉTOILES PROPORTIONNELLES */}
 
-                <span className="font-display text-[90px] md:text-[120px] leading-none">
+            <div className="flex gap-1.5">
 
-                  {formattedRating}
+              {[0, 1, 2, 3, 4].map(index => {
 
-                </span>
+                const fill = Math.max(
+                  0,
+                  Math.min(1, GOOGLE_RATING - index)
+                ) * 100;
 
-                <span className="text-gray-300 font-display text-4xl mb-2">
+                return (
 
-                  /5
+                  <div
+                    key={index}
+                    className="relative h-6 w-6 sm:h-8 sm:w-8"
+                  >
 
-                </span>
-
-              </div>
-
-              {/* ÉTOILES PROPORTIONNELLES */}
-
-              <div
-                className="flex gap-2 mt-5 mb-6"
-                aria-hidden="true"
-              >
-
-                {[0, 1, 2, 3, 4].map(index => {
-
-                  const fill = Math.max(
-                    0,
-                    Math.min(1, rating - index)
-                  ) * 100;
-
-                  return (
+                    <Star
+                      className="h-full w-full text-gray-600"
+                      fill="currentColor"
+                      strokeWidth={0}
+                    />
 
                     <div
-                      key={index}
-                      className="relative w-7 h-7 md:w-8 md:h-8"
+                      className="absolute inset-0 overflow-hidden"
+                      style={{
+                        width: `${fill}%`
+                      }}
                     >
 
                       <Star
-                        className="w-full h-full text-gray-600"
+                        className="h-6 w-6 max-w-none text-yellow-400 sm:h-8 sm:w-8"
                         fill="currentColor"
                         strokeWidth={0}
-                        aria-hidden="true"
                       />
-
-                      <div
-                        className="absolute inset-0 overflow-hidden"
-                        style={{ width: `${fill}%` }}
-                      >
-
-                        <Star
-                          className="w-7 h-7 md:w-8 md:h-8 max-w-none text-yellow-400"
-                          fill="currentColor"
-                          strokeWidth={0}
-                          aria-hidden="true"
-                        />
-
-                      </div>
 
                     </div>
 
-                  );
+                  </div>
 
-                })}
+                );
 
-              </div>
-
-              <p className="text-sm text-gray-300 leading-relaxed">
-
-                Retrouvez les expériences de nos clients
-                directement sur notre fiche Google.
-
-              </p>
-
-              <a
-                href={GOOGLE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-8 w-full flex items-center justify-between gap-3 bg-white text-brand-black px-5 py-4 rounded-xl font-black text-sm hover:bg-gray-100 transition-colors"
-              >
-
-                Consulter tous les avis
-
-                <ArrowUpRight
-                  size={20}
-                  aria-hidden="true"
-                />
-
-              </a>
+              })}
 
             </div>
 
-          </motion.div>
+          </div>
 
+          <p className="mt-5 text-sm leading-relaxed text-gray-300">
 
-          {/* INVITATION À LAISSER UN AVIS */}
+            Retrouvez les expériences de nos clients
+            directement sur notre fiche Google.
 
-          <motion.div
-            initial={
-              reduceMotion
-                ? false
-                : { opacity: 0, y: 25 }
-            }
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.6,
-              delay: reduceMotion ? 0 : 0.15
-            }}
-            className="lg:col-span-7 bg-brand-gray border border-gray-100 rounded-[2rem] md:rounded-[2.5rem] p-8 md:p-12 flex flex-col justify-center"
+          </p>
+
+          {/* CONSULTER LES AVIS */}
+
+          <a
+            href={GOOGLE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-white px-4 py-4 text-sm font-bold text-brand-black transition-colors hover:bg-gray-100"
           >
 
-            <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center text-brand-red mb-6">
+            Consulter les avis Google
 
-              <MessageSquare
-                size={30}
-                aria-hidden="true"
-              />
+            <ArrowUpRight
+              size={20}
+              aria-hidden="true"
+            />
 
-            </div>
+          </a>
 
-            <span className="text-rose-700 text-xs font-black uppercase tracking-widest mb-3">
+        </div>
+
+      </div>
+
+      {/* REMERCIEMENTS */}
+
+      <div className="rounded-2xl border border-red-100 bg-red-50 p-4 sm:p-5">
+
+        <div className="flex items-start gap-3">
+
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red">
+
+            <Heart
+              size={22}
+              fill="currentColor"
+              aria-hidden="true"
+            />
+
+          </div>
+
+          <div>
+
+            <h3 className="font-bold text-brand-black">
+
+              Merci pour votre confiance.
+
+            </h3>
+
+            <p className="mt-1 text-sm leading-relaxed text-gray-600">
+
+              Votre satisfaction est notre plus belle
+              récompense. Merci de faire partie de
+              l'aventure Devran Kebab.
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* INVITATION À LAISSER UN AVIS */}
+
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+
+        <div className="flex items-start gap-4">
+
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-gray text-brand-red">
+
+            <MessageSquare
+              size={24}
+              aria-hidden="true"
+            />
+
+          </div>
+
+          <div>
+
+            <span className="text-[10px] font-bold uppercase tracking-widest text-rose-700">
 
               Votre expérience compte
 
             </span>
 
-            <h3 className="font-display text-4xl md:text-5xl leading-tight">
+            <h3 className="mt-1 font-display text-2xl text-brand-black sm:text-3xl">
 
-              VOUS AVEZ MANGÉ
-
-              <br />
-
-              CHEZ NOUS ?
+              VOUS AVEZ MANGÉ CHEZ NOUS ?
 
             </h3>
 
-            <p className="text-gray-600 font-medium leading-relaxed mt-5 max-w-lg">
-
-              Que vous soyez un habitué ou que ce soit votre
-              première visite, votre avis nous aide à continuer
-              de nous améliorer et à faire découvrir notre
-              restaurant.
-
-            </p>
-
-            <a
-              href={GOOGLE_REVIEW_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Déposer un avis Google sur Devran Kebab"
-              className="mt-8 bg-brand-red text-white px-6 py-5 rounded-xl font-black flex items-center justify-center gap-3 w-full sm:w-fit hover:bg-rose-700 active:scale-95 transition-all"
-            >
-
-              <Star
-                size={21}
-                aria-hidden="true"
-              />
-
-              Donner votre avis
-
-              <ArrowUpRight
-                size={18}
-                aria-hidden="true"
-              />
-
-            </a>
-
-            <p className="text-xs text-gray-600 font-medium mt-4">
-
-              Partagez votre expérience sur notre fiche Google.
-
-            </p>
-
-          </motion.div>
+          </div>
 
         </div>
 
+        <p className="mt-4 text-sm leading-relaxed text-gray-600">
 
-        {/* SIGNATURE DE MARQUE */}
+          Partagez votre expérience avec nous.
+          Votre avis nous aide à nous améliorer
+          et à faire découvrir notre restaurant.
 
-        <motion.div
-          initial={
-            reduceMotion
-              ? false
-              : { opacity: 0 }
-          }
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.8
-          }}
-          className="mt-12 md:mt-16 flex flex-wrap items-center justify-center gap-3 text-center"
+        </p>
+
+        {/* DÉPOSER UN AVIS */}
+
+        <a
+          href={GOOGLE_REVIEW_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Déposer un avis Google sur Devran Kebab"
+          className="mt-5 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-brand-red px-5 py-4 text-sm font-bold text-white transition-colors hover:bg-rose-700 active:scale-[0.98]"
         >
 
-          <div
-            className="hidden sm:block h-px w-16 bg-gray-200"
+          <Star
+            size={20}
             aria-hidden="true"
           />
 
-          <span className="font-display text-xl md:text-3xl tracking-tight">
+          Laisser un avis Google
 
-            LA VIE EST BELLE CHEZ DEVRAN KEBAB
-
-          </span>
-
-          <Heart
-            size={24}
-            className="text-brand-red"
-            fill="currentColor"
+          <ArrowUpRight
+            size={18}
             aria-hidden="true"
           />
 
-          <div
-            className="hidden sm:block h-px w-16 bg-gray-200"
-            aria-hidden="true"
-          />
+        </a>
 
-        </motion.div>
+        <p className="mt-3 text-center text-xs text-gray-500">
+
+          Votre avis sera publié directement sur Google.
+
+        </p>
 
       </div>
 
