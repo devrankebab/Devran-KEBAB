@@ -17,17 +17,37 @@
 }
 
 /* ==========================================
+   VARIABLES GLOBALES
+   ========================================== */
+
+:root {
+
+  --site-header-offset: 180px;
+
+  --mobile-navigation-height: 80px;
+
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+
+  --safe-area-top: env(safe-area-inset-top, 0px);
+
+}
+
+/* ==========================================
    ANIMATIONS
    ========================================== */
 
 @keyframes float {
 
   0%, 100% {
+
     transform: translateY(0);
+
   }
 
   50% {
+
     transform: translateY(-8px);
+
   }
 
 }
@@ -42,6 +62,8 @@
 
     -webkit-text-size-adjust: 100%;
 
+    scroll-behavior: auto;
+
   }
 
   body {
@@ -49,29 +71,69 @@
     @apply font-sans text-brand-black bg-brand-white;
 
     margin: 0;
+
     min-width: 0;
 
+    min-height: 100vh;
+
     -webkit-font-smoothing: antialiased;
+
     -moz-osx-font-smoothing: grayscale;
+
+  }
+
+  #root {
+
+    width: 100%;
+
+    min-width: 0;
+
+    min-height: 100vh;
 
   }
 
   ::selection {
 
     background: var(--color-brand-red);
+
     color: white;
 
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  /* TITRES PRINCIPAUX */
 
-    @apply font-display uppercase leading-[0.9];
+  h1 {
+
+    @apply font-display uppercase;
+
+    line-height: 1.05;
 
   }
+
+  /* TITRES SECONDAIRES */
+
+  h2, h3, h4, h5, h6 {
+
+    font-weight: 700;
+
+    line-height: 1.25;
+
+  }
+
+  /* TYPOGRAPHIE DE MARQUE */
+
+  .font-display {
+
+    line-height: 1.05;
+
+  }
+
+  /* BOUTONS */
 
   button {
 
     cursor: pointer;
+
     -webkit-tap-highlight-color: transparent;
 
   }
@@ -82,11 +144,15 @@
 
   }
 
+  /* LIENS */
+
   a {
 
     -webkit-tap-highlight-color: transparent;
 
   }
+
+  /* IMAGES */
 
   img {
 
@@ -94,16 +160,51 @@
 
   }
 
+  /* FORMULAIRES */
+
+  input,
+  textarea,
+  select {
+
+    min-width: 0;
+
+  }
+
+  /* ÉLÉMENTS MASQUÉS */
+
+  [hidden] {
+
+    display: none !important;
+
+  }
+
+  /* ACCESSIBILITÉ CLAVIER */
+
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
   textarea:focus-visible,
-  select:focus-visible {
+  select:focus-visible,
+  summary:focus-visible {
 
     outline: 2px solid var(--color-brand-red);
-    outline-offset: 4px;
+
+    outline-offset: 3px;
 
   }
+
+}
+
+/* ==========================================
+   NAVIGATION ENTRE LES SECTIONS
+   ========================================== */
+
+#accueil,
+#quick-access,
+#menu,
+#instagram {
+
+  scroll-margin-top: var(--site-header-offset);
 
 }
 
@@ -116,45 +217,49 @@
   .btn-primary {
 
     @apply bg-brand-red text-white
-    py-4 px-8 rounded-2xl
-    font-black uppercase tracking-wider
+    py-3 px-6 rounded-xl
+    font-bold tracking-wide
     flex items-center justify-center gap-2
     disabled:opacity-50
     disabled:pointer-events-none
-    shadow-xl shadow-brand-red/20;
+    shadow-sm;
+
+    min-height: 44px;
 
     transition:
-      transform 200ms ease,
-      background-color 200ms ease,
-      box-shadow 200ms ease;
+      transform 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease;
 
   }
 
   .btn-primary:active {
 
-    transform: scale(0.97);
+    transform: scale(0.98);
 
   }
 
   .btn-secondary {
 
     @apply bg-white text-brand-black
-    border-2 border-brand-black
-    py-4 px-8 rounded-2xl
-    font-black uppercase tracking-wider
+    border border-gray-200
+    py-3 px-6 rounded-xl
+    font-bold tracking-wide
     flex items-center justify-center gap-2;
 
+    min-height: 44px;
+
     transition:
-      transform 200ms ease,
-      background-color 200ms ease,
-      color 200ms ease,
-      border-color 200ms ease;
+      transform 180ms ease,
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
 
   }
 
   .btn-secondary:active {
 
-    transform: scale(0.97);
+    transform: scale(0.98);
 
   }
 
@@ -167,26 +272,89 @@
 }
 
 /* ==========================================
+   FENÊTRES INTERACTIVES
+   ========================================== */
+
+[role="dialog"] {
+
+  min-width: 0;
+
+  max-width: 100%;
+
+}
+
+[role="dialog"] img {
+
+  max-width: 100%;
+
+}
+
+[role="dialog"] input,
+[role="dialog"] textarea,
+[role="dialog"] select {
+
+  max-width: 100%;
+
+}
+
+[role="dialog"] .overflow-y-auto {
+
+  overscroll-behavior-y: contain;
+
+  scrollbar-width: thin;
+
+  scrollbar-color: #D1D5DB transparent;
+
+}
+
+/* ==========================================
+   CARTE INTERACTIVE ET PANIER
+   ========================================== */
+
+#menu {
+
+  min-width: 0;
+
+}
+
+#menu input,
+#menu textarea {
+
+  max-width: 100%;
+
+}
+
+#menu button {
+
+  -webkit-tap-highlight-color: transparent;
+
+}
+
+/* ==========================================
    EFFETS DE SURVOL SUR ORDINATEUR
    ========================================== */
 
 @media (hover: hover) and (pointer: fine) {
 
-  .btn-primary:hover {
+  .btn-primary:hover:not(:disabled) {
 
-    transform: translateY(-2px);
+    background-color: #BE123C;
 
-    box-shadow: 0 12px 25px rgba(225, 29, 72, 0.25);
+    transform: translateY(-1px);
+
+    box-shadow: 0 6px 16px rgba(225, 29, 72, 0.18);
 
   }
 
-  .btn-secondary:hover {
+  .btn-secondary:hover:not(:disabled) {
 
     background-color: var(--color-brand-black);
 
+    border-color: var(--color-brand-black);
+
     color: white;
 
-    transform: translateY(-2px);
+    transform: translateY(-1px);
 
   }
 
@@ -212,6 +380,29 @@
 
   }
 
+  .btn-primary,
+  .btn-secondary {
+
+    padding: 12px 16px;
+
+    font-size: 13px;
+
+  }
+
+}
+
+/* ==========================================
+   OPTIMISATION SUR ORDINATEUR
+   ========================================== */
+
+@media (min-width: 1280px) {
+
+  :root {
+
+    --site-header-offset: 160px;
+
+  }
+
 }
 
 /* ==========================================
@@ -225,11 +416,18 @@
   *::after {
 
     animation-duration: 0.01ms !important;
+
     animation-iteration-count: 1 !important;
 
     transition-duration: 0.01ms !important;
 
     scroll-behavior: auto !important;
+
+  }
+
+  .badge-float {
+
+    animation: none !important;
 
   }
 
@@ -249,7 +447,8 @@
 
 /* TEXTES ROUGES SUR FOND ROSE */
 
-.bg-red-100.text-brand-red {
+.bg-red-100.text-brand-red,
+.bg-red-50.text-brand-red {
 
   color: #BE123C;
 
@@ -268,5 +467,14 @@
 #menu .bg-brand-red.text-white {
 
   color: #FFFFFF;
+
+}
+
+/* ACCESSIBILITÉ SUR FOND SOMBRE */
+
+footer a:focus-visible,
+footer button:focus-visible {
+
+  outline-color: #FDA4AF;
 
 }
