@@ -1,236 +1,239 @@
 import React from 'react';
-import { motion } from 'motion/react';
+
 import {
   Heart,
   MapPin,
   ChefHat,
-  Users,
-  Quote
+  Users
 } from 'lucide-react';
 
-const History: React.FC = () => {
+// ==========================================
+// DEVRAN KEBAB - NOTRE HISTOIRE
+// ==========================================
 
-  const values = [
-    {
-      icon: ChefHat,
-      title: 'La passion du goût',
-      description: 'Des recettes traditionnelles et un savoir-faire artisanal.'
-    },
-    {
-      icon: Users,
-      title: 'Le sens du partage',
-      description: 'Un accueil chaleureux et des moments de convivialité.'
-    },
-    {
-      icon: MapPin,
-      title: 'Un ancrage local',
-      description: 'Au cœur de Lons-le-Saunier, dans le Jura.'
-    }
-  ];
+const values = [
+  {
+    icon: ChefHat,
+    title: 'La passion du goût',
+    description:
+      'Des recettes traditionnelles et un savoir-faire artisanal.'
+  },
+  {
+    icon: Users,
+    title: 'Le sens du partage',
+    description:
+      'Un accueil chaleureux et des moments de convivialité.'
+  },
+  {
+    icon: MapPin,
+    title: 'Un ancrage local',
+    description:
+      'Au cœur de Lons-le-Saunier, dans le Jura.'
+  }
+];
+
+// ==========================================
+// COMPOSANT PRINCIPAL
+// ==========================================
+
+const History: React.FC = () => {
 
   return (
 
     <section
       id="histoire"
-      className="relative py-16 md:py-28 bg-brand-white overflow-hidden scroll-mt-36"
+      aria-labelledby="history-title"
+      className="space-y-4"
     >
 
-      {/* DÉCORATION DE FOND */}
+      {/* NOTRE IDENTITÉ */}
 
-      <div
-        className="absolute -left-40 top-20 w-96 h-96 rounded-full bg-red-50 blur-3xl opacity-60 pointer-events-none"
-        aria-hidden="true"
-      />
+      <div className="relative overflow-hidden rounded-2xl bg-brand-black p-5 text-white sm:p-7">
 
-      <div className="max-w-7xl mx-auto px-5 lg:px-4 relative">
+        <Heart
+          size={180}
+          className="pointer-events-none absolute -bottom-12 -right-10 text-white opacity-5"
+          aria-hidden="true"
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+        <div className="relative">
 
-          {/* SIGNATURE DE MARQUE */}
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white">
 
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="lg:col-span-5 relative bg-brand-red text-white rounded-[2rem] md:rounded-[3rem] p-8 md:p-12 overflow-hidden min-h-[300px] md:min-h-[450px] flex flex-col justify-center"
-          >
-
-            <Quote
-              size={230}
-              className="absolute -top-10 -right-10 text-white/10 pointer-events-none"
+            <Heart
+              size={13}
+              className="text-red-400"
               aria-hidden="true"
             />
 
-            <div className="relative z-10">
+            Notre identité
 
-              <span className="text-xs font-black uppercase tracking-[0.3em] text-white/70">
+          </div>
 
-                Notre philosophie
-
-              </span>
-
-              <div className="font-display text-[clamp(48px,7vw,100px)] leading-[0.9] tracking-tight mt-6">
-
-                LA VIE
-                <br />
-
-                EST BELLE.
-
-              </div>
-
-              <Heart
-                size={45}
-                fill="currentColor"
-                className="mt-6"
-              />
-
-              <div className="mt-10 pt-5 border-t border-white/30">
-
-                <span className="font-display text-2xl">
-
-                  DEVRAN KEBAB
-
-                </span>
-
-                <p className="text-xs font-bold tracking-widest uppercase text-white/70 mt-2">
-
-                  Lons-le-Saunier • Jura
-
-                </p>
-
-              </div>
-
-            </div>
-
-          </motion.div>
-
-
-          {/* NOTRE HISTOIRE */}
-
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="lg:col-span-7"
+          <h3
+            id="history-title"
+            className="font-display text-4xl leading-none sm:text-5xl"
           >
 
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-red-100 text-brand-red rounded-full text-[10px] font-black uppercase tracking-widest mb-6">
+            UNE PASSION.
 
-              <Heart size={14} />
+            <br />
 
-              Notre identité
+            <span className="text-red-400">
 
-            </div>
+              DES VALEURS.
 
-            <h2 className="font-display text-[clamp(42px,6vw,80px)] leading-[0.95] tracking-tight">
+            </span>
 
-              UNE PASSION.
-              <br />
+          </h3>
 
-              <span className="text-brand-red">
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-gray-300 sm:text-base">
 
-                DES VALEURS.
+            Chez Devran Kebab, la restauration est
+            avant tout une histoire de passion,
+            de partage et de générosité.
 
-              </span>
+          </p>
 
-            </h2>
+          <div className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-xs font-medium text-gray-300">
 
-            <div className="space-y-5 mt-7 text-gray-500 text-base md:text-lg font-medium leading-relaxed">
+            <MapPin
+              size={17}
+              className="text-red-400"
+              aria-hidden="true"
+            />
 
-              <p>
+            Lons-le-Saunier · Jura
 
-                Chez Devran Kebab, nous croyons que
-                la restauration est avant tout une
-                histoire de passion, de partage
-                et de générosité.
-
-              </p>
-
-              <p>
-
-                Installés au cœur de Lons-le-Saunier,
-                nous vous faisons découvrir des
-                spécialités inspirées de la tradition
-                culinaire turque, à travers des recettes
-                gourmandes et un accueil chaleureux.
-
-              </p>
-
-              <p>
-
-                Que vous veniez pour votre pause déjeuner,
-                un repas entre amis ou un moment en famille,
-                notre ambition reste la même : vous faire
-                passer un bon moment autour d'un bon repas.
-
-              </p>
-
-            </div>
-
-            <div className="mt-8 border-l-4 border-brand-red pl-5">
-
-              <p className="font-display text-2xl md:text-3xl">
-
-                Une envie ? Une adresse.
-
-              </p>
-
-              <span className="text-brand-red text-sm font-bold mt-2 block">
-
-                L'équipe Devran Kebab
-
-              </span>
-
-            </div>
-
-          </motion.div>
+          </div>
 
         </div>
 
+      </div>
 
-        {/* NOS VALEURS */}
+      {/* NOTRE SAVOIR-FAIRE */}
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 mt-12 md:mt-16">
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
 
-          {values.map((value, index) => {
+        <div className="mb-4 flex items-center gap-3">
+
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-50 text-brand-red">
+
+            <ChefHat
+              size={24}
+              aria-hidden="true"
+            />
+
+          </div>
+
+          <div>
+
+            <span className="text-[10px] font-bold uppercase tracking-widest text-brand-red">
+
+              Tradition et authenticité
+
+            </span>
+
+            <h3 className="mt-1 font-display text-2xl text-brand-black">
+
+              Notre savoir-faire
+
+            </h3>
+
+          </div>
+
+        </div>
+
+        <div className="space-y-3 text-sm leading-relaxed text-gray-600 sm:text-base">
+
+          <p>
+
+            Installés au cœur de Lons-le-Saunier,
+            nous vous faisons découvrir des
+            spécialités inspirées de la tradition
+            culinaire turque, à travers des recettes
+            gourmandes et un accueil chaleureux.
+
+          </p>
+
+          <p>
+
+            Pour une pause déjeuner, un repas entre
+            amis ou un moment en famille, notre
+            ambition reste la même : vous faire
+            passer un bon moment autour d'un bon repas.
+
+          </p>
+
+        </div>
+
+        <div className="mt-5 border-l-[3px] border-brand-red pl-4">
+
+          <p className="font-display text-xl text-brand-black sm:text-2xl">
+
+            Une envie ? Une adresse.
+
+          </p>
+
+          <span className="mt-1 block text-xs font-bold text-brand-red">
+
+            L'équipe Devran Kebab
+
+          </span>
+
+        </div>
+
+      </div>
+
+      {/* NOS VALEURS */}
+
+      <div>
+
+        <h3 className="mb-3 font-display text-2xl text-brand-black">
+
+          Nos valeurs
+
+        </h3>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+
+          {values.map(value => {
 
             const Icon = value.icon;
 
             return (
 
-              <motion.article
+              <article
                 key={value.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.5,
-                  delay: index * 0.1
-                }}
-                className="bg-brand-gray rounded-[1.5rem] md:rounded-[2rem] border border-gray-100 p-6 md:p-8 hover:border-brand-red transition-colors"
+                className="flex items-start gap-3 rounded-2xl border border-gray-200 bg-brand-gray p-4 md:flex-col md:p-5"
               >
 
-                <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-brand-red mb-5 shadow-sm">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm">
 
-                  <Icon size={25} />
+                  <Icon
+                    size={22}
+                    aria-hidden="true"
+                  />
 
                 </div>
 
-                <h3 className="font-display text-2xl mb-3">
+                <div>
 
-                  {value.title}
+                  <h4 className="font-display text-xl text-brand-black">
 
-                </h3>
+                    {value.title}
 
-                <p className="text-gray-500 text-sm font-medium leading-relaxed">
+                  </h4>
 
-                  {value.description}
+                  <p className="mt-1 text-xs leading-relaxed text-gray-600 sm:text-sm">
 
-                </p>
+                    {value.description}
 
-              </motion.article>
+                  </p>
+
+                </div>
+
+              </article>
 
             );
 
