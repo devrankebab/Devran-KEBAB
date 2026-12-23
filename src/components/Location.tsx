@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 
 import {
   MapPin,
@@ -8,7 +7,9 @@ import {
   Clock,
   Smartphone,
   CalendarDays,
-  Sun
+  Sun,
+  Map,
+  EyeOff
 } from 'lucide-react';
 
 import {
@@ -19,6 +20,14 @@ import {
   exceptionalClosures,
   formatTime
 } from '../config/openingHours';
+
+// ==========================================
+// DEVRAN KEBAB - HORAIRES ET LOCALISATION
+// ==========================================
+
+type LocationProps = {
+  mode?: 'all' | 'hours' | 'location';
+};
 
 const MAP_URL =
   'https://www.google.com/maps/dir/?api=1&destination=20+Rue+Georges+Trouillot+39000+Lons-le-Saunier';
@@ -34,26 +43,25 @@ const formatDate = (date: string) =>
     timeZone: 'UTC'
   }).format(new Date(`${date}T12:00:00Z`));
 
-const Location: React.FC = () => {
+// ==========================================
+// COMPOSANT HORAIRES
+// ==========================================
+
+const OpeningHours: React.FC = () => {
 
   const [now, setNow] = useState(new Date());
-  const [mapLoaded, setMapLoaded] = useState(false);
-
-  const reduceMotion = useReducedMotion();
-
-  // ACTUALISATION AUTOMATIQUE
 
   useEffect(() => {
 
-    const interval = setInterval(() => {
+    const interval = window.setInterval(() => {
+
       setNow(new Date());
+
     }, 15000);
 
-    return () => clearInterval(interval);
+    return () => window.clearInterval(interval);
 
   }, []);
-
-  // INFORMATIONS SYNCHRONISÉES
 
   const status = getOpeningStatus(now);
 
@@ -72,555 +80,635 @@ const Location: React.FC = () => {
 
   return (
 
-    <section
-      id="location"
-      aria-labelledby="location-title"
-      className="relative py-14 md:py-24 bg-white scroll-mt-36"
-    >
+    <div className="space-y-4">
 
-      <div className="max-w-7xl mx-auto px-5 lg:px-4">
+      {/* STATUT ACTUEL */}
 
-        {/* EN-TÊTE */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className={`rounded-2xl border p-4 sm:p-5 ${
+          status.isOpen
+            ? 'border-green-200 bg-green-50'
+            : 'border-red-200 bg-red-50'
+        }`}
+      >
 
-        <motion.div
-          initial={
-            reduceMotion
-              ? false
-              : { opacity: 0, y: 20 }
-          }
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.6
-          }}
-          className="mb-10 md:mb-14"
-        >
+        <div className="flex items-center gap-3">
 
-          <div className="inline-flex items-center gap-2 bg-red-100 text-rose-700 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest mb-5">
+          <div
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
+              status.isOpen
+                ? 'bg-green-100 text-green-700'
+                : 'bg-red-100 text-rose-700'
+            }`}
+          >
 
-            <MapPin
-              size={14}
+            <Clock
+              size={24}
               aria-hidden="true"
             />
 
-            Au cœur de Lons-le-Saunier
-
           </div>
 
-          <h2
-            id="location-title"
-            className="font-display text-[clamp(48px,7vw,85px)] leading-[0.95]"
-          >
+          <div>
 
-            NOUS <span className="text-brand-red">TROUVER.</span>
+            <div className="flex items-center gap-2">
 
-          </h2>
-
-          <p className="text-gray-600 text-base md:text-lg font-medium mt-5">
-
-            Retrouvez-nous au 20 rue Georges Trouillot,
-            à Lons-le-Saunier.
-
-          </p>
-
-        </motion.div>
-
-
-        {/* CARTE ET INFORMATIONS */}
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-
-          {/* CARTE GOOGLE MAPS */}
-
-          <div className="lg:col-span-7 min-w-0">
-
-            <div className="relative bg-brand-gray border border-gray-100 rounded-[2rem] md:rounded-[2.5rem] overflow-hidden shadow-sm">
-
-              <div className="relative h-[300px] sm:h-[380px] lg:h-[460px]">
-
-                {mapLoaded ? (
-
-                  <iframe
-                    src={MAP_EMBED}
-                    title="Localisation de Devran Kebab"
-                    className="w-full h-full border-0"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    allowFullScreen
-                  />
-
-                ) : (
-
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-brand-gray px-6 text-center">
-
-                    <div className="w-20 h-20 rounded-full bg-brand-red text-white flex items-center justify-center mb-5 shadow-lg">
-
-                      <MapPin
-                        size={38}
-                        aria-hidden="true"
-                      />
-
-                    </div>
-
-                    <h3 className="font-display text-3xl mb-3">
-
-                      DEVRAN KEBAB
-
-                    </h3>
-
-                    <p className="text-gray-600 text-sm font-medium">
-
-                      20 rue Georges Trouillot
-                      <br />
-                      39000 Lons-le-Saunier
-
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => setMapLoaded(true)}
-                      className="mt-6 bg-brand-black text-white rounded-xl px-6 py-4 font-bold text-sm hover:bg-brand-red transition-colors"
-                    >
-
-                      Afficher la carte Google Maps
-
-                    </button>
-
-                    <p className="text-gray-600 text-[11px] mt-3 max-w-xs">
-
-                      L'affichage de la carte entraîne une
-                      connexion au service externe Google Maps.
-
-                    </p>
-
-                  </div>
-
-                )}
-
-              </div>
-
-
-              {/* ADRESSE ET ITINÉRAIRE */}
-
-              <div className="bg-white p-5 md:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-
-                <div className="flex items-start gap-3">
-
-                  <MapPin
-                    size={24}
-                    className="text-brand-red shrink-0"
-                    aria-hidden="true"
-                  />
-
-                  <div>
-
-                    <h3 className="font-bold text-base">
-
-                      Devran Kebab
-
-                    </h3>
-
-                    <p className="text-gray-600 text-sm mt-1">
-
-                      20 rue Georges Trouillot
-                      <br />
-                      39000 Lons-le-Saunier
-
-                    </p>
-
-                  </div>
-
-                </div>
-
-                <a
-                  href={MAP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-brand-red text-white rounded-xl px-6 py-4 font-black text-sm flex items-center justify-center gap-3 shrink-0 hover:bg-rose-700 transition-colors"
-                >
-
-                  <Navigation
-                    size={19}
-                    aria-hidden="true"
-                  />
-
-                  Itinéraire
-
-                </a>
-
-              </div>
-
-            </div>
-
-
-            {/* CONTACT TÉLÉPHONIQUE */}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
-
-              <a
-                href="tel:0384860875"
-                className="bg-brand-black text-white rounded-2xl p-5 flex items-center gap-4 hover:bg-rose-700 transition-colors"
-              >
-
-                <div className="w-12 h-12 shrink-0 bg-white/10 rounded-xl flex items-center justify-center">
-
-                  <Phone
-                    size={23}
-                    aria-hidden="true"
-                  />
-
-                </div>
-
-                <div>
-
-                  <span className="text-xs text-white font-bold">
-
-                    Téléphone fixe
-
-                  </span>
-
-                  <div className="font-black text-lg mt-1">
-
-                    03 84 86 08 75
-
-                  </div>
-
-                </div>
-
-              </a>
-
-              <a
-                href="tel:0610915963"
-                className="bg-brand-gray border border-gray-100 rounded-2xl p-5 flex items-center gap-4 hover:border-brand-red transition-colors"
-              >
-
-                <div className="w-12 h-12 shrink-0 bg-white text-brand-red rounded-xl flex items-center justify-center">
-
-                  <Smartphone
-                    size={23}
-                    aria-hidden="true"
-                  />
-
-                </div>
-
-                <div>
-
-                  <span className="text-xs text-gray-600 font-bold">
-
-                    Téléphone mobile
-
-                  </span>
-
-                  <div className="font-black text-lg mt-1">
-
-                    06 10 91 59 63
-
-                  </div>
-
-                </div>
-
-              </a>
-
-            </div>
-
-          </div>
-
-
-          {/* HORAIRES D'OUVERTURE */}
-
-          <div className="lg:col-span-5 min-w-0">
-
-            <div className="bg-brand-gray border border-gray-100 rounded-[2rem] md:rounded-[2.5rem] p-5 md:p-8">
-
-              <div className="flex items-center gap-4 mb-6">
-
-                <div className="w-14 h-14 bg-brand-red text-white rounded-2xl flex items-center justify-center shrink-0">
-
-                  <Clock
-                    size={28}
-                    aria-hidden="true"
-                  />
-
-                </div>
-
-                <div>
-
-                  <h3 className="font-display text-3xl">
-
-                    Nos horaires
-
-                  </h3>
-
-                  <p className="text-gray-600 text-xs mt-1">
-
-                    Horaires de cette semaine
-
-                  </p>
-
-                </div>
-
-              </div>
-
-
-              {/* HORAIRES SPÉCIAUX */}
-
-              {specialSchedule && (
-
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5">
-
-                  <div className="flex items-center gap-2 text-amber-800">
-
-                    <Sun
-                      size={20}
-                      aria-hidden="true"
-                    />
-
-                    <span className="font-black text-sm">
-
-                      {specialSchedule.name}
-
-                    </span>
-
-                  </div>
-
-                  <p className="text-xs text-amber-800 mt-2 leading-relaxed">
-
-                    Du {formatDate(specialSchedule.startDate)}
-                    {' '}au {formatDate(specialSchedule.endDate)}
-                    {' '}inclus.
-
-                  </p>
-
-                </div>
-
-              )}
-
-
-              {/* STATUT ACTUEL */}
-
-              <div
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-                className={`rounded-xl p-4 mb-6 border ${
+              <span
+                aria-hidden="true"
+                className={`h-2.5 w-2.5 shrink-0 rounded-full ${
                   status.isOpen
-                    ? 'bg-green-50 border-green-100'
-                    : 'bg-red-50 border-red-100'
+                    ? 'bg-green-500 motion-safe:animate-pulse'
+                    : 'bg-red-500'
+                }`}
+              />
+
+              <span
+                className={`text-lg font-black ${
+                  status.isOpen
+                    ? 'text-green-800'
+                    : 'text-rose-700'
                 }`}
               >
 
-                <div className="flex items-center gap-2">
+                {status.label}
 
-                  <span
-                    aria-hidden="true"
-                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                      status.isOpen
-                        ? 'bg-green-500 motion-safe:animate-pulse'
-                        : 'bg-red-500'
-                    }`}
-                  />
+              </span>
 
-                  <span className={`font-black text-sm ${
-                    status.isOpen
-                      ? 'text-green-800'
-                      : 'text-rose-700'
-                  }`}>
+            </div>
 
-                    {status.label}
+            <p className="mt-1 text-sm font-medium text-gray-700">
 
-                  </span>
+              {status.detail}
 
-                </div>
+            </p>
 
-                {status.reason && (
+            {status.reason && (
 
-                  <p className="text-rose-700 text-xs font-bold mt-2 pl-4">
+              <p className="mt-2 text-xs font-bold text-rose-700">
 
-                    {status.reason}
+                {status.reason}
 
-                  </p>
+              </p>
 
-                )}
+            )}
 
-                <p className="text-gray-600 text-xs font-medium mt-2 pl-4">
+          </div>
 
-                  {status.detail}
+        </div>
 
-                </p>
+      </div>
 
-              </div>
+      {/* HORAIRES SPÉCIAUX */}
 
+      {specialSchedule && (
 
-              {/* LISTE DES HORAIRES SYNCHRONISÉS */}
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
 
-              <div className="space-y-2">
+          <div className="flex items-center gap-3">
 
-                {weeklyHours.map(day => (
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
 
-                  <div
-                    key={day.date}
-                    className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-3 rounded-xl ${
-                      day.isToday
-                        ? 'bg-white border border-red-200 shadow-sm'
-                        : day.isExceptional
-                          ? 'bg-red-50 border border-red-100'
-                          : 'border border-transparent'
-                    }`}
-                  >
+              <Sun
+                size={21}
+                aria-hidden="true"
+              />
 
-                    <div>
+            </div>
 
-                      <span className={`text-sm font-bold ${
-                        day.isToday
-                          ? 'text-rose-700'
-                          : 'text-brand-black'
-                      }`}>
+            <div>
 
-                        {day.name}
+              <h3 className="text-sm font-bold text-amber-900">
 
-                      </span>
+                {specialSchedule.name}
 
-                      {day.isToday && (
+              </h3>
 
-                        <span className="block text-[9px] text-rose-700 font-bold uppercase mt-1">
+              <p className="mt-1 text-xs leading-relaxed text-amber-800">
 
-                          Aujourd'hui
-
-                        </span>
-
-                      )}
-
-                      {day.isExceptional && day.reason && (
-
-                        <span className="block text-[10px] text-rose-700 font-medium mt-1">
-
-                          {day.reason}
-
-                        </span>
-
-                      )}
-
-                    </div>
-
-                    <div className="text-right text-xs sm:text-sm font-bold tabular-nums">
-
-                      {day.periods.length > 0 ? (
-
-                        day.periods.map((period, index) => (
-
-                          <div
-                            key={index}
-                            className="text-brand-black"
-                          >
-
-                            {formatTime(period.open)}
-                            {' - '}
-                            {formatTime(period.close)}
-
-                          </div>
-
-                        ))
-
-                      ) : (
-
-                        <span className={
-                          day.isExceptional
-                            ? 'text-rose-700'
-                            : 'text-gray-600'
-                        }>
-
-                          Fermé
-
-                        </span>
-
-                      )}
-
-                    </div>
-
-                  </div>
-
-                ))}
-
-              </div>
-
-
-              {/* INFORMATIONS COMPLÉMENTAIRES */}
-
-              <p className="text-xs text-gray-600 leading-relaxed mt-6 pt-5 border-t border-gray-200">
-
-                Nos horaires sont actualisés automatiquement
-                en fonction des périodes d'ouverture et des
-                fermetures exceptionnelles du restaurant.
+                Du {formatDate(specialSchedule.startDate)}
+                {' '}au {formatDate(specialSchedule.endDate)}
+                {' '}inclus.
 
               </p>
 
             </div>
 
+          </div>
 
-            {/* FERMETURES EXCEPTIONNELLES */}
+        </div>
 
-            {upcomingClosures.length > 0 && (
+      )}
 
-              <div className="mt-5 bg-red-50 border border-red-200 rounded-2xl p-5">
+      {/* HORAIRES DE LA SEMAINE */}
 
-                <div className="flex items-center gap-3 text-rose-700 mb-4">
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
 
-                  <CalendarDays
-                    size={23}
-                    aria-hidden="true"
-                  />
+        <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-4 sm:px-5">
 
-                  <h3 className="font-bold">
+          <CalendarDays
+            size={21}
+            className="text-brand-red"
+            aria-hidden="true"
+          />
 
-                    Fermetures exceptionnelles
+          <div>
 
-                  </h3>
+            <h3 className="font-bold text-brand-black">
 
-                </div>
+              Horaires de cette semaine
 
-                <div className="space-y-4">
+            </h3>
 
-                  {upcomingClosures.map((closure, index) => (
+            <p className="mt-1 text-xs text-gray-500">
 
-                    <div key={index}>
+              Horaires actualisés automatiquement
 
-                      <p className="font-bold text-sm text-brand-black">
+            </p>
 
-                        {closure.startDate === closure.endDate
-                          ? `Le ${formatDate(closure.startDate)}`
-                          : `Du ${formatDate(closure.startDate)} au ${formatDate(closure.endDate)} inclus`
-                        }
+          </div>
 
-                      </p>
+        </div>
 
-                      <p className="text-gray-600 text-xs mt-1">
+        <div className="space-y-1 p-2 sm:p-3">
 
-                        {closure.reason}
+          {weeklyHours.map(day => (
 
-                      </p>
+            <div
+              key={day.date}
+              className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border px-3 py-3 ${
+                day.isToday
+                  ? 'border-red-200 bg-red-50'
+                  : day.isExceptional
+                    ? 'border-amber-100 bg-amber-50'
+                    : 'border-transparent'
+              }`}
+            >
 
-                      {today >= closure.startDate &&
-                        today <= closure.endDate && (
+              <div>
 
-                          <span className="inline-block bg-brand-red text-white rounded-full px-3 py-1 text-[9px] font-black uppercase mt-3">
+                <span
+                  className={`text-sm font-bold ${
+                    day.isToday
+                      ? 'text-rose-700'
+                      : 'text-brand-black'
+                  }`}
+                >
 
-                            En cours
+                  {day.name}
 
-                          </span>
+                </span>
 
-                      )}
+                {day.isToday && (
 
-                    </div>
+                  <span className="ml-2 inline-block rounded-full bg-brand-red px-2 py-1 text-[9px] font-bold uppercase text-white">
 
-                  ))}
+                    Aujourd'hui
 
-                </div>
+                  </span>
+
+                )}
+
+                {day.isExceptional && day.reason && (
+
+                  <p className="mt-1 text-xs text-rose-700">
+
+                    {day.reason}
+
+                  </p>
+
+                )}
 
               </div>
 
-            )}
+              <div className="text-right text-xs font-bold tabular-nums sm:text-sm">
+
+                {day.periods.length > 0 ? (
+
+                  day.periods.map((period, index) => (
+
+                    <div
+                      key={index}
+                      className="leading-relaxed text-brand-black"
+                    >
+
+                      {formatTime(period.open)}
+                      {' - '}
+                      {formatTime(period.close)}
+
+                    </div>
+
+                  ))
+
+                ) : (
+
+                  <span className="text-gray-600">
+
+                    Fermé
+
+                  </span>
+
+                )}
+
+              </div>
+
+            </div>
+
+          ))}
+
+        </div>
+
+      </div>
+
+      {/* FERMETURES EXCEPTIONNELLES */}
+
+      {upcomingClosures.length > 0 && (
+
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 sm:p-5">
+
+          <div className="mb-4 flex items-center gap-3 text-rose-700">
+
+            <CalendarDays
+              size={22}
+              aria-hidden="true"
+            />
+
+            <h3 className="font-bold">
+
+              Fermetures exceptionnelles
+
+            </h3>
 
           </div>
+
+          <div className="space-y-4">
+
+            {upcomingClosures.map((closure, index) => (
+
+              <div
+                key={index}
+                className="rounded-xl bg-white/70 p-3"
+              >
+
+                <p className="text-sm font-bold text-brand-black">
+
+                  {closure.startDate === closure.endDate
+                    ? `Le ${formatDate(closure.startDate)}`
+                    : `Du ${formatDate(closure.startDate)} au ${formatDate(closure.endDate)} inclus`
+                  }
+
+                </p>
+
+                <p className="mt-1 text-xs text-gray-600">
+
+                  {closure.reason}
+
+                </p>
+
+                {today >= closure.startDate &&
+                  today <= closure.endDate && (
+
+                    <span className="mt-2 inline-block rounded-full bg-brand-red px-3 py-1 text-[10px] font-bold uppercase text-white">
+
+                      En cours
+
+                    </span>
+
+                  )}
+
+              </div>
+
+            ))}
+
+          </div>
+
+        </div>
+
+      )}
+
+      {/* CONTACT */}
+
+      <a
+        href="tel:0384860875"
+        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-brand-black px-4 py-4 text-sm font-bold text-white transition-colors hover:bg-brand-red"
+      >
+
+        <Phone
+          size={19}
+          aria-hidden="true"
+        />
+
+        Appeler le restaurant
+
+      </a>
+
+      <p className="px-2 text-center text-xs leading-relaxed text-gray-500">
+
+        Nos horaires tiennent compte des périodes
+        d'ouverture et des fermetures exceptionnelles.
+
+      </p>
+
+    </div>
+
+  );
+
+};
+
+// ==========================================
+// COMPOSANT LOCALISATION
+// ==========================================
+
+const LocationDetails: React.FC = () => {
+
+  const [mapLoaded, setMapLoaded] = useState(false);
+
+  return (
+
+    <div className="space-y-4">
+
+      {/* ADRESSE PRINCIPALE */}
+
+      <div className="rounded-2xl bg-brand-black p-5 text-white sm:p-6">
+
+        <div className="flex items-start gap-4">
+
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-red text-white">
+
+            <MapPin
+              size={28}
+              aria-hidden="true"
+            />
+
+          </div>
+
+          <div>
+
+            <span className="text-[10px] font-bold uppercase tracking-widest text-red-400">
+
+              Au cœur de Lons-le-Saunier
+
+            </span>
+
+            <h3 className="mt-1 font-display text-2xl sm:text-3xl">
+
+              DEVRAN KEBAB
+
+            </h3>
+
+            <address className="mt-2 text-sm not-italic leading-relaxed text-gray-300">
+
+              20 rue Georges Trouillot
+
+              <br />
+
+              39000 Lons-le-Saunier
+
+            </address>
+
+          </div>
+
+        </div>
+
+        <a
+          href={MAP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-brand-red px-5 py-4 text-sm font-bold text-white transition-transform active:scale-95"
+        >
+
+          <Navigation
+            size={19}
+            aria-hidden="true"
+          />
+
+          Obtenir un itinéraire
+
+        </a>
+
+      </div>
+
+      {/* CARTE GOOGLE MAPS */}
+
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-brand-gray">
+
+        {mapLoaded ? (
+
+          <>
+
+            <iframe
+              src={MAP_EMBED}
+              title="Localisation de Devran Kebab"
+              className="h-[280px] w-full border-0 sm:h-[380px]"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              allowFullScreen
+            />
+
+            <button
+              type="button"
+              onClick={() => setMapLoaded(false)}
+              className="flex min-h-12 w-full items-center justify-center gap-2 border-t border-gray-200 bg-white px-4 py-3 text-xs font-bold text-gray-600"
+            >
+
+              <EyeOff
+                size={17}
+                aria-hidden="true"
+              />
+
+              Masquer la carte
+
+            </button>
+
+          </>
+
+        ) : (
+
+          <div className="flex flex-col items-center justify-center px-5 py-7 text-center sm:py-10">
+
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-brand-red shadow-sm">
+
+              <Map
+                size={30}
+                aria-hidden="true"
+              />
+
+            </div>
+
+            <h3 className="font-display text-xl">
+
+              Localisez notre restaurant
+
+            </h3>
+
+            <p className="mt-2 text-sm text-gray-600">
+
+              Retrouvez-nous sur Google Maps.
+
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setMapLoaded(true)}
+              className="mt-4 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-black px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-red"
+            >
+
+              <MapPin
+                size={17}
+                aria-hidden="true"
+              />
+
+              Afficher la carte
+
+            </button>
+
+            <p className="mt-3 max-w-xs text-[11px] leading-relaxed text-gray-600">
+
+              L'affichage de la carte entraîne une
+              connexion au service externe Google Maps.
+
+            </p>
+
+          </div>
+
+        )}
+
+      </div>
+
+      {/* CONTACT TÉLÉPHONIQUE */}
+
+      <div>
+
+        <h3 className="mb-3 text-sm font-bold text-brand-black">
+
+          Contactez-nous
+
+        </h3>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+          <a
+            href="tel:0384860875"
+            className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 transition-colors hover:border-brand-red"
+          >
+
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-brand-red">
+
+              <Phone
+                size={21}
+                aria-hidden="true"
+              />
+
+            </div>
+
+            <div>
+
+              <span className="text-xs font-medium text-gray-500">
+
+                Téléphone fixe
+
+              </span>
+
+              <div className="mt-1 text-base font-black text-brand-black">
+
+                03 84 86 08 75
+
+              </div>
+
+            </div>
+
+          </a>
+
+          <a
+            href="tel:0610915963"
+            className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 transition-colors hover:border-brand-red"
+          >
+
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-brand-red">
+
+              <Smartphone
+                size={21}
+                aria-hidden="true"
+              />
+
+            </div>
+
+            <div>
+
+              <span className="text-xs font-medium text-gray-500">
+
+                Téléphone mobile
+
+              </span>
+
+              <div className="mt-1 text-base font-black text-brand-black">
+
+                06 10 91 59 63
+
+              </div>
+
+            </div>
+
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  );
+
+};
+
+// ==========================================
+// COMPOSANT PRINCIPAL
+// ==========================================
+
+const Location: React.FC<LocationProps> = ({
+  mode = 'all'
+}) => {
+
+  if (mode === 'hours') {
+
+    return <OpeningHours />;
+
+  }
+
+  if (mode === 'location') {
+
+    return <LocationDetails />;
+
+  }
+
+  // COMPATIBILITÉ AVEC L'ANCIEN AFFICHAGE
+
+  return (
+
+    <section
+      id="location"
+      aria-labelledby="location-title"
+      className="bg-white py-8 scroll-mt-36 md:py-12"
+    >
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+
+        <h2
+          id="location-title"
+          className="mb-6 font-display text-4xl sm:text-5xl"
+        >
+
+          NOUS <span className="text-brand-red">TROUVER.</span>
+
+        </h2>
+
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+
+          <LocationDetails />
+
+          <OpeningHours />
 
         </div>
 
