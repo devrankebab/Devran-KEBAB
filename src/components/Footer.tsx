@@ -21,11 +21,63 @@ import {
   openCookiePreferences
 } from '../config/analytics';
 
+// ==========================================
+// DEVRAN KEBAB - PIED DE PAGE
+// ==========================================
+
 const INSTAGRAM_URL =
   'https://www.instagram.com/devran.kebab/';
 
 const MAP_URL =
   'https://www.google.com/maps/dir/?api=1&destination=20+Rue+Georges+Trouillot+39000+Lons-le-Saunier';
+
+// ==========================================
+// LIENS DE NAVIGATION
+// ==========================================
+
+const links = [
+
+  {
+    label: 'Notre carte',
+    id: 'menu',
+    modal: false
+  },
+
+  {
+    label: 'Nos horaires',
+    id: 'horaires',
+    modal: true
+  },
+
+  {
+    label: 'Notre histoire',
+    id: 'histoire',
+    modal: true
+  },
+
+  {
+    label: 'Avis clients',
+    id: 'avis',
+    modal: true
+  },
+
+  {
+    label: 'Questions fréquentes',
+    id: 'faq',
+    modal: true
+  },
+
+  {
+    label: 'Nous trouver',
+    id: 'location',
+    modal: true
+  }
+
+];
+
+// ==========================================
+// COMPOSANT PRINCIPAL
+// ==========================================
 
 const Footer: React.FC = () => {
 
@@ -34,184 +86,164 @@ const Footer: React.FC = () => {
   const [legalPage, setLegalPage] =
     useState<LegalPage | null>(null);
 
-  // NAVIGATION ET PRÉFÉRENCES D'ANIMATION
+  // ==========================================
+  // NAVIGATION ENTRE LES SECTIONS
+  // ==========================================
 
-  const scrollTo = (id: string) => {
+  const handleNavigation = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    id: string
+  ) => {
 
-    const behavior: ScrollBehavior = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
-      ? 'auto'
-      : 'smooth';
-
-    if (id === 'accueil') {
-
-      window.scrollTo({
-        top: 0,
-        behavior
-      });
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
 
       return;
 
     }
 
-    const element = document.getElementById(id);
-    const navbar = document.getElementById('site-navbar');
+    event.preventDefault();
 
-    if (element) {
+    const targetHash = `#${id}`;
 
-      const offset = (navbar?.offsetHeight || 100) + 15;
+    if (window.location.hash !== targetHash) {
 
-      window.scrollTo({
-        top:
-          element.getBoundingClientRect().top +
-          window.scrollY -
-          offset,
-        behavior
-      });
+      window.location.hash = id;
+
+    } else {
+
+      window.dispatchEvent(
+        new HashChangeEvent('hashchange')
+      );
 
     }
 
   };
 
-  const links = [
-
-    { label: 'Accueil', id: 'accueil' },
-    { label: 'Notre carte', id: 'menu' },
-    { label: 'Notre savoir-faire', id: 'features' },
-    { label: 'Notre histoire', id: 'histoire' },
-    { label: 'Avis clients', id: 'avis' },
-    { label: 'Questions fréquentes', id: 'faq' },
-    { label: 'Nous trouver', id: 'location' }
-
-  ];
+  // ==========================================
+  // AFFICHAGE
+  // ==========================================
 
   return (
 
     <>
 
-      <footer className="relative bg-brand-black text-white pt-12 md:pt-16 pb-28 md:pb-8 overflow-hidden">
+      <footer className="relative overflow-hidden bg-brand-black py-7 text-white sm:py-9 lg:py-10">
 
-        {/* DÉCORATION DE FOND */}
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-4">
 
-        <div
-          className="absolute -bottom-40 -right-40 w-96 h-96 bg-brand-red opacity-10 rounded-full blur-[100px] pointer-events-none"
-          aria-hidden="true"
-        />
+          {/* CONTENU PRINCIPAL */}
 
-        <div className="max-w-7xl mx-auto px-6 lg:px-4 relative">
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-12">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
 
             {/* IDENTITÉ DU RESTAURANT */}
 
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-4">
 
-              <button
-                type="button"
-                onClick={() => scrollTo('accueil')}
-                aria-label="Retour à l'accueil"
-                className="inline-block"
-              >
+              <div className="flex items-center justify-between gap-4">
 
-                <img
-                  src={logoHeader}
-                  alt="Devran Kebab"
-                  width={1655}
-                  height={724}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-16 md:h-20 w-auto object-contain rounded-xl"
-                />
+                <a
+                  href="#accueil"
+                  onClick={event =>
+                    handleNavigation(event, 'accueil')
+                  }
+                  aria-label="Retour à l'accueil de Devran Kebab"
+                  className="inline-flex shrink-0"
+                >
 
-              </button>
+                  <img
+                    src={logoHeader}
+                    alt="Devran Kebab"
+                    width={1655}
+                    height={724}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-12 w-auto rounded-lg object-contain sm:h-14"
+                  />
 
-              <p className="text-gray-300 text-sm font-medium leading-relaxed mt-5 max-w-sm">
+                </a>
 
-                Votre restaurant de kebab traditionnel
-                à Lons-le-Saunier. Retrouvez le goût,
-                la qualité et la générosité dans chacune
-                de nos spécialités.
+                {/* INSTAGRAM */}
 
-              </p>
-
-              {/* INSTAGRAM */}
-
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Suivre devran.kebab sur Instagram"
-                className="inline-flex items-center gap-3 mt-6 group"
-              >
-
-                <div className="w-12 h-12 bg-white/10 border border-white/10 rounded-xl flex items-center justify-center group-hover:bg-brand-red group-hover:border-brand-red transition-colors">
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Suivre Devran Kebab sur Instagram"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-white transition-colors hover:border-brand-red hover:bg-brand-red"
+                >
 
                   <Instagram
-                    size={23}
+                    size={21}
                     aria-hidden="true"
                   />
 
-                </div>
+                </a>
 
-                <div>
+              </div>
 
-                  <span className="block text-white text-sm font-bold">
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-gray-300">
 
-                    @devran.kebab
+                Votre restaurant de kebab traditionnel
+                à Lons-le-Saunier. Le goût, la qualité
+                et la générosité.
 
-                  </span>
+              </p>
 
-                  <span className="text-gray-300 text-xs">
+              <span className="mt-3 block text-xs font-bold tracking-wide text-red-400">
 
-                    Retrouvez-nous sur Instagram
+                LA VIE EST BELLE CHEZ DEVRAN KEBAB.
 
-                  </span>
-
-                </div>
-
-              </a>
+              </span>
 
             </div>
 
             {/* NAVIGATION */}
 
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-4">
 
-              <h2 className="font-display text-2xl mb-5">
+              <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-white">
 
-                Navigation
+                Navigation rapide
 
               </h2>
 
-              <div
-                className="w-8 h-[3px] bg-brand-red mb-6"
-                aria-hidden="true"
-              />
-
               <nav
                 aria-label="Navigation du pied de page"
-                className="flex flex-col items-start gap-3"
+                className="grid grid-cols-2 gap-x-3 gap-y-1"
               >
 
                 {links.map(link => (
 
-                  <button
+                  <a
                     key={link.id}
-                    type="button"
-                    onClick={() => scrollTo(link.id)}
-                    className="text-gray-300 text-sm font-medium hover:text-white transition-colors flex items-center gap-2 group text-left"
+                    href={`#${link.id}`}
+                    onClick={event =>
+                      handleNavigation(event, link.id)
+                    }
+                    aria-haspopup={
+                      link.modal ? 'dialog' : undefined
+                    }
+                    className="group flex min-h-9 items-center gap-1.5 py-2 text-xs font-medium leading-relaxed text-gray-300 transition-colors hover:text-white sm:text-sm"
                   >
 
-                    <span>{link.label}</span>
+                    <span>
+
+                      {link.label}
+
+                    </span>
 
                     <ArrowUpRight
-                      size={13}
-                      className="opacity-0 group-hover:opacity-100 text-brand-red transition-opacity"
+                      size={12}
+                      className="shrink-0 text-red-400"
                       aria-hidden="true"
                     />
 
-                  </button>
+                  </a>
 
                 ))}
 
@@ -221,108 +253,93 @@ const Footer: React.FC = () => {
 
             {/* COORDONNÉES */}
 
-            <div className="lg:col-span-4 min-w-0">
+            <div className="min-w-0 sm:col-span-2 lg:col-span-4">
 
-              <h2 className="font-display text-2xl mb-5">
+              <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-white">
 
-                Contact
+                Contact et accès
 
               </h2>
 
-              <div
-                className="w-8 h-[3px] bg-brand-red mb-6"
-                aria-hidden="true"
-              />
+              <div className="space-y-2">
 
-              <div className="space-y-5">
+                {/* ADRESSE */}
 
                 <a
                   href={MAP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-start gap-3 group"
+                  className="flex min-h-10 items-center gap-3 rounded-lg py-1 text-gray-300 transition-colors hover:text-white"
                 >
 
                   <MapPin
-                    size={21}
-                    className="text-red-400 shrink-0"
+                    size={19}
+                    className="shrink-0 text-red-400"
                     aria-hidden="true"
                   />
 
-                  <div>
+                  <span className="text-sm leading-relaxed">
 
-                    <p className="text-sm font-bold group-hover:text-red-400 transition-colors">
+                    {LEGAL.address}
 
-                      {LEGAL.address}
+                    <br />
 
-                    </p>
+                    {LEGAL.postalCode} {LEGAL.city}
 
-                    <p className="text-gray-300 text-sm mt-1">
-
-                      {LEGAL.postalCode} {LEGAL.city}
-
-                    </p>
-
-                  </div>
+                  </span>
 
                 </a>
 
-                {/* TÉLÉPHONE FIXE */}
+                {/* TÉLÉPHONES */}
 
-                <a
-                  href="tel:0384860875"
-                  className="flex items-center gap-3 hover:text-red-400 transition-colors"
-                >
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
 
-                  <Phone
-                    size={20}
-                    className="text-red-400 shrink-0"
-                    aria-hidden="true"
-                  />
+                  <a
+                    href="tel:0384860875"
+                    className="flex min-h-10 items-center gap-2 text-sm font-bold text-gray-300 transition-colors hover:text-white"
+                  >
 
-                  <span className="text-sm font-bold">
+                    <Phone
+                      size={17}
+                      className="shrink-0 text-red-400"
+                      aria-hidden="true"
+                    />
 
                     {LEGAL.phone}
 
-                  </span>
+                  </a>
 
-                </a>
+                  <a
+                    href="tel:0610915963"
+                    className="flex min-h-10 items-center gap-2 text-sm font-bold text-gray-300 transition-colors hover:text-white"
+                  >
 
-                {/* TÉLÉPHONE MOBILE */}
-
-                <a
-                  href="tel:0610915963"
-                  className="flex items-center gap-3 hover:text-red-400 transition-colors"
-                >
-
-                  <Phone
-                    size={20}
-                    className="text-red-400 shrink-0"
-                    aria-hidden="true"
-                  />
-
-                  <span className="text-sm font-bold">
+                    <Phone
+                      size={17}
+                      className="shrink-0 text-red-400"
+                      aria-hidden="true"
+                    />
 
                     {LEGAL.mobile}
 
-                  </span>
+                  </a>
 
-                </a>
+                </div>
 
                 {/* ADRESSE E-MAIL */}
 
                 <a
                   href={`mailto:${LEGAL.email}`}
-                  className="flex items-center gap-3 hover:text-red-400 transition-colors"
+                  className="flex min-h-10 items-center gap-3 text-gray-300 transition-colors hover:text-white"
                 >
 
                   <Mail
-                    size={20}
-                    className="text-red-400 shrink-0"
+                    size={18}
+                    className="shrink-0 text-red-400"
                     aria-hidden="true"
                   />
 
-                  <span className="text-sm font-bold break-all">
+                  <span className="min-w-0 break-all text-sm">
 
                     {LEGAL.email}
 
@@ -332,114 +349,45 @@ const Footer: React.FC = () => {
 
               </div>
 
-              {/* COMMANDE */}
-
-              <a
-                href="tel:0384860875"
-                className="mt-7 bg-brand-red text-white px-6 py-4 rounded-xl font-black text-sm flex items-center justify-center gap-3 w-full sm:w-fit hover:opacity-90 active:scale-95 transition-all"
-              >
-
-                <Phone
-                  size={18}
-                  aria-hidden="true"
-                />
-
-                Commander par téléphone
-
-              </a>
-
             </div>
 
           </div>
 
-          {/* PARTIE INFÉRIEURE */}
+          {/* INFORMATIONS LÉGALES */}
 
-          <div className="border-t border-white/10 pt-7">
-
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
-
-              <p className="text-gray-400 text-xs font-medium text-center sm:text-left">
-
-                © {year} Devran Kebab.
-                Tous droits réservés.
-
-              </p>
-
-              <button
-                type="button"
-                onClick={() => scrollTo('accueil')}
-                className="flex items-center gap-3 text-gray-300 hover:text-white transition-colors"
-                aria-label="Retour en haut de page"
-              >
-
-                <span className="text-xs font-bold">
-
-                  Retour en haut
-
-                </span>
-
-                <span className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center">
-
-                  <ArrowUp
-                    size={19}
-                    aria-hidden="true"
-                  />
-
-                </span>
-
-              </button>
-
-            </div>
-
-            {/* INFORMATIONS LÉGALES */}
+          <div className="mt-6 border-t border-white/10 pt-4 sm:mt-8">
 
             <nav
               aria-label="Informations légales et confidentialité"
-              className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-3 mt-6 text-xs text-gray-300"
+              className="flex flex-wrap items-center gap-x-5 gap-y-1"
             >
 
               <button
                 type="button"
                 onClick={() => setLegalPage('legal')}
-                className="py-2 hover:text-white underline-offset-4 hover:underline transition-colors"
+                aria-haspopup="dialog"
+                className="min-h-10 py-2 text-xs text-gray-300 underline-offset-4 transition-colors hover:text-white hover:underline"
               >
 
                 Mentions légales
 
               </button>
 
-              <span
-                className="text-gray-400"
-                aria-hidden="true"
-              >
-
-                ·
-
-              </span>
-
               <button
                 type="button"
                 onClick={() => setLegalPage('privacy')}
-                className="py-2 hover:text-white underline-offset-4 hover:underline transition-colors"
+                aria-haspopup="dialog"
+                className="min-h-10 py-2 text-xs text-gray-300 underline-offset-4 transition-colors hover:text-white hover:underline"
               >
 
                 Politique de confidentialité
 
               </button>
 
-              <span
-                className="text-gray-400"
-                aria-hidden="true"
-              >
-
-                ·
-
-              </span>
-
               <button
                 type="button"
                 onClick={openCookiePreferences}
-                className="py-2 hover:text-white underline-offset-4 hover:underline transition-colors"
+                className="min-h-10 py-2 text-xs text-gray-300 underline-offset-4 transition-colors hover:text-white hover:underline"
               >
 
                 Gestion des cookies
@@ -447,6 +395,35 @@ const Footer: React.FC = () => {
               </button>
 
             </nav>
+
+            {/* COPYRIGHT ET RETOUR EN HAUT */}
+
+            <div className="mt-3 flex items-center justify-between gap-4">
+
+              <p className="text-[11px] leading-relaxed text-gray-400 sm:text-xs">
+
+                © {year} Devran Kebab.
+                Tous droits réservés.
+
+              </p>
+
+              <a
+                href="#accueil"
+                onClick={event =>
+                  handleNavigation(event, 'accueil')
+                }
+                aria-label="Retour en haut de page"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-white transition-colors hover:border-brand-red hover:bg-brand-red"
+              >
+
+                <ArrowUp
+                  size={20}
+                  aria-hidden="true"
+                />
+
+              </a>
+
+            </div>
 
           </div>
 
