@@ -1,13 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Plus, Minus, Phone, HelpCircle } from 'lucide-react';
+
+import {
+  Plus,
+  Minus,
+  Phone,
+  HelpCircle,
+  Clock3
+} from 'lucide-react';
 
 import {
   getOpeningStatus,
-  getActiveOpeningHours,
-  getParisDate,
+  getWeeklyHours,
   formatTime
 } from '../config/openingHours';
+
+// ==========================================
+// DEVRAN KEBAB - QUESTIONS FRÉQUENTES
+// ==========================================
 
 const DAY_NAMES = [
   'dimanche',
@@ -19,6 +28,10 @@ const DAY_NAMES = [
   'samedi'
 ];
 
+// ==========================================
+// COMPOSANT PRINCIPAL
+// ==========================================
+
 const FAQ: React.FC = () => {
 
   const [openIndex, setOpenIndex] =
@@ -26,61 +39,74 @@ const FAQ: React.FC = () => {
 
   const [now, setNow] = useState(new Date());
 
+  // ==========================================
   // ACTUALISATION AUTOMATIQUE DES HORAIRES
+  // ==========================================
 
   useEffect(() => {
 
-    const interval = setInterval(() => {
+    const interval = window.setInterval(() => {
+
       setNow(new Date());
+
     }, 15000);
 
-    return () => clearInterval(interval);
+    return () => window.clearInterval(interval);
 
   }, []);
 
-  // RÉCUPÉRATION DES HORAIRES ACTIFS
-
-  const today = getParisDate(now);
+  // ==========================================
+  // RÉCUPÉRATION DES HORAIRES DE LA SEMAINE
+  // ==========================================
 
   const status = getOpeningStatus(now);
 
-  const activeHours = getActiveOpeningHours(today);
-
-  const orderedDays = [1, 2, 3, 4, 5, 6, 0];
+  const weeklyHours = getWeeklyHours(now);
 
   const groups: {
     days: number[];
     hours: string;
   }[] = [];
 
-  orderedDays.forEach(day => {
+  weeklyHours.forEach((day, index) => {
 
-    const periods = activeHours[day] || [];
+    if (day.periods.length === 0) return;
 
-    if (periods.length === 0) return;
+    const dayNumber = new Date(
+      `${day.date}T12:00:00Z`
+    ).getUTCDay();
 
-    const hours = periods.map(period =>
+    const hours = day.periods.map(period =>
+
       `de ${formatTime(period.open)} à ${formatTime(period.close)}`
+
     ).join(' et ');
 
     const lastGroup = groups[groups.length - 1];
 
-    const previousDay = orderedDays[
-      orderedDays.indexOf(day) - 1
-    ];
+    const previousDay = index > 0
+      ? weeklyHours[index - 1]
+      : null;
+
+    const previousDayNumber = previousDay
+      ? new Date(
+          `${previousDay.date}T12:00:00Z`
+        ).getUTCDay()
+      : null;
 
     if (
       lastGroup &&
       lastGroup.hours === hours &&
-      lastGroup.days[lastGroup.days.length - 1] === previousDay
+      lastGroup.days[lastGroup.days.length - 1] ===
+        previousDayNumber
     ) {
 
-      lastGroup.days.push(day);
+      lastGroup.days.push(dayNumber);
 
     } else {
 
       groups.push({
-        days: [day],
+        days: [dayNumber],
         hours
       });
 
@@ -88,7 +114,9 @@ const FAQ: React.FC = () => {
 
   });
 
-  // GÉNÉRATION AUTOMATIQUE DE LA RÉPONSE
+  // ==========================================
+  // GÉNÉRATION AUTOMATIQUE DES HORAIRES
+  // ==========================================
 
   const hoursText = groups.map(group => {
 
@@ -105,246 +133,331 @@ const FAQ: React.FC = () => {
 
   }).join(' ; ');
 
-  const closedDays = orderedDays
-    .filter(day => (activeHours[day] || []).length === 0)
-    .map(day => DAY_NAMES[day]);
+  const closedDays = weeklyHours
+    .filter(day => day.periods.length === 0)
+    .map(day =>
+
+      DAY_NAMES[
+        new Date(
+          `${day.date}T12:00:00Z`
+        ).getUTCDay()
+      ]
+
+    );
 
   const closedDaysText =
     closedDays.length > 1
+
       ? `${closedDays.slice(0, -1).join(', ')} et ${closedDays[closedDays.length - 1]}`
+
       : closedDays[0] || '';
 
   const openingAnswer = [
 
     status.isSpecialSchedule
+
       ? `Nous appliquons actuellement nos horaires spécifiques : ${status.scheduleName}.`
+
       : '',
 
     hoursText
-      ? `Nous sommes ouverts ${hoursText}.`
-      : 'Nous ne prévoyons actuellement aucun créneau régulier d’ouverture.',
+
+      ? `Cette semaine, nous sommes ouverts ${hoursText}.`
+
+      : 'Aucun créneau d’ouverture n’est actuellement prévu cette semaine.',
 
     closedDays.length > 0
+
       ? `Jours de fermeture : ${closedDaysText}.`
+
       : '',
 
     status.isExceptional
-      ? `Nous sommes actuellement fermés exceptionnellement. ${status.detail}.`
+
+      ? `Nous sommes actuellement fermés exceptionnellement. ${status.detail}`
+
       : '',
 
-    'Retrouvez nos horaires actualisés et nos éventuelles fermetures exceptionnelles dans la rubrique « Nous trouver ».'
+    'Consultez la rubrique « Nos horaires » pour retrouver toutes les informations actualisées.'
 
   ].filter(Boolean).join(' ');
 
+  // ==========================================
   // QUESTIONS FRÉQUENTES
+  // ==========================================
 
   const questions = [
 
     {
       question: "Comment passer commande ?",
+
       answer: "Vous pouvez passer commande directement par téléphone au 03 84 86 08 75 ou auprès de notre équipe au restaurant."
     },
 
     {
       question: "Puis-je calculer le prix de ma commande avant d'appeler ?",
+
       answer: "Oui ! Notre carte interactive vous permet de sélectionner vos produits, de modifier les quantités et de calculer le montant estimé de votre commande. Il vous suffit ensuite de nous appeler pour la confirmer."
     },
 
     {
       question: "Quelle viande utilisez-vous pour le kebab ?",
+
       answer: "Notre viande de kebab est composée à 100 % de veau d'origine bouchère."
     },
 
     {
       question: "Peut-on manger sur place ou à emporter ?",
+
       answer: "Oui, vous pouvez déguster nos spécialités directement au restaurant ou commander à emporter. Notre carte interactive adapte automatiquement les tarifs concernés selon votre choix."
     },
 
     {
       question: "Quels sont vos horaires d'ouverture ?",
-      answer: openingAnswer
+
+      answer: openingAnswer,
+
+      link: 'hours'
     },
 
     {
       question: "Puis-je personnaliser mon sandwich ?",
+
       answer: "Vous pouvez préciser vos préférences concernant les sauces et les crudités lors de votre commande."
     },
 
     {
       question: "Proposez-vous un menu pour les enfants ?",
+
       answer: "Oui, découvrez notre menu Le P'tit Devran, spécialement conçu pour les enfants, directement dans notre carte."
     },
 
     {
       question: "Comment connaître les allergènes de vos produits ?",
+
       answer: "Pour toute question concernant les allergènes ou les ingrédients, contactez directement notre équipe avant de passer commande."
     }
 
   ];
 
+  // ==========================================
+  // AFFICHAGE
+  // ==========================================
+
   return (
 
     <section
       id="faq"
-      className="relative py-14 md:py-24 bg-white scroll-mt-36"
+      aria-label="Questions fréquentes de Devran Kebab"
+      className="space-y-4"
     >
 
-      <div className="max-w-7xl mx-auto px-5 lg:px-4">
+      {/* INTRODUCTION */}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+      <div className="flex items-start gap-3 rounded-2xl border border-red-100 bg-red-50 p-4">
 
-          {/* PRÉSENTATION */}
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red">
 
-          <div className="lg:col-span-4">
+          <HelpCircle
+            size={24}
+            aria-hidden="true"
+          />
 
-            <div className="inline-flex items-center gap-2 bg-red-100 text-brand-red px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest mb-6">
+        </div>
 
-              <HelpCircle size={15} />
+        <div>
 
-              Informations pratiques
+          <h3 className="font-bold text-brand-black">
 
-            </div>
+            Comment pouvons-nous vous aider ?
 
-            <h2 className="font-display text-[clamp(42px,5vw,75px)] leading-[0.95]">
+          </h3>
 
-              VOS
-              <br />
+          <p className="mt-1 text-sm leading-relaxed text-gray-600">
 
-              <span className="text-brand-red">
+            Retrouvez les réponses aux questions les plus
+            fréquentes concernant notre restaurant et vos commandes.
 
-                QUESTIONS.
+          </p>
 
-              </span>
+        </div>
 
-            </h2>
+      </div>
 
-            <p className="text-gray-500 text-base font-medium leading-relaxed mt-6">
+      {/* QUESTIONS INTERACTIVES */}
 
-              Retrouvez les réponses aux questions les plus
-              fréquentes concernant notre restaurant et vos commandes.
+      <div className="space-y-2.5">
 
-            </p>
+        {questions.map((item, index) => {
 
-            <div className="mt-8 bg-brand-black text-white rounded-[1.5rem] p-6">
+          const isOpen = openIndex === index;
 
-              <h3 className="font-display text-2xl mb-3">
+          return (
 
-                Une autre question ?
+            <article
+              key={item.question}
+              className={`overflow-hidden rounded-2xl border transition-colors ${
+                isOpen
+
+                  ? 'border-red-200 bg-white'
+
+                  : 'border-gray-200 bg-brand-gray'
+              }`}
+            >
+
+              {/* QUESTION */}
+
+              <h3>
+
+                <button
+                  id={`faq-question-${index}`}
+                  type="button"
+                  onClick={() =>
+
+                    setOpenIndex(
+                      isOpen ? null : index
+                    )
+
+                  }
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-answer-${index}`}
+                  className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-4 text-left sm:px-5"
+                >
+
+                  <span
+                    className={`text-sm font-bold leading-relaxed sm:text-base ${
+                      isOpen
+
+                        ? 'text-brand-red'
+
+                        : 'text-brand-black'
+                    }`}
+                  >
+
+                    {item.question}
+
+                  </span>
+
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                      isOpen
+
+                        ? 'bg-brand-red text-white'
+
+                        : 'bg-white text-brand-red'
+                    }`}
+                    aria-hidden="true"
+                  >
+
+                    {isOpen
+
+                      ? <Minus size={19} />
+
+                      : <Plus size={19} />
+
+                    }
+
+                  </span>
+
+                </button>
 
               </h3>
 
-              <p className="text-gray-300 text-sm leading-relaxed">
+              {/* RÉPONSE */}
 
-                Notre équipe est à votre disposition.
-
-              </p>
-
-              <a
-                href="tel:0384860875"
-                className="mt-5 bg-brand-red text-white rounded-xl py-4 px-4 font-black text-sm flex items-center justify-center gap-3 hover:opacity-90 transition-opacity"
+              <div
+                id={`faq-answer-${index}`}
+                role="region"
+                aria-labelledby={`faq-question-${index}`}
+                hidden={!isOpen}
               >
 
-                <Phone size={19} />
+                <div className="border-t border-gray-100 px-4 pb-5 pt-4 sm:px-5">
 
-                03 84 86 08 75
+                  <p className="text-sm leading-relaxed text-gray-600">
 
-              </a>
+                    {item.answer}
 
-            </div>
+                  </p>
+
+                  {/* LIEN VERS LES HORAIRES */}
+
+                  {item.link === 'hours' && (
+
+                    <a
+                      href="#horaires"
+                      className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-xs font-bold text-brand-red transition-colors hover:bg-red-100"
+                    >
+
+                      <Clock3
+                        size={17}
+                        aria-hidden="true"
+                      />
+
+                      Consulter nos horaires
+
+                    </a>
+
+                  )}
+
+                </div>
+
+              </div>
+
+            </article>
+
+          );
+
+        })}
+
+      </div>
+
+      {/* CONTACT TÉLÉPHONIQUE */}
+
+      <div className="rounded-2xl bg-brand-black p-5 text-white sm:p-6">
+
+        <div className="flex items-start gap-3">
+
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white">
+
+            <Phone
+              size={23}
+              aria-hidden="true"
+            />
 
           </div>
 
-          {/* QUESTIONS INTERACTIVES */}
+          <div>
 
-          <div className="lg:col-span-8 space-y-3">
+            <h3 className="font-display text-2xl">
 
-            {questions.map((item, index) => {
+              Une autre question ?
 
-              const isOpen = openIndex === index;
+            </h3>
 
-              return (
+            <p className="mt-1 text-sm leading-relaxed text-gray-300">
 
-                <article
-                  key={index}
-                  className={`rounded-2xl border overflow-hidden transition-colors ${
-                    isOpen
-                      ? 'border-brand-red bg-white'
-                      : 'border-gray-100 bg-brand-gray'
-                  }`}
-                >
+              Notre équipe est à votre disposition.
 
-                  <button
-                    id={`faq-question-${index}`}
-                    type="button"
-                    onClick={() =>
-                      setOpenIndex(isOpen ? null : index)
-                    }
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${index}`}
-                    className="w-full flex items-center justify-between gap-4 text-left px-5 md:px-7 py-5"
-                  >
-
-                    <span className={`font-bold text-sm md:text-base leading-relaxed ${
-                      isOpen
-                        ? 'text-brand-red'
-                        : 'text-brand-black'
-                    }`}>
-
-                      {item.question}
-
-                    </span>
-
-                    <span className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center transition-colors ${
-                      isOpen
-                        ? 'bg-brand-red text-white'
-                        : 'bg-white text-brand-black'
-                    }`}>
-
-                      {isOpen
-                        ? <Minus size={19} />
-                        : <Plus size={19} />
-                      }
-
-                    </span>
-
-                  </button>
-
-                  <AnimatePresence initial={false}>
-
-                    {isOpen && (
-
-                      <motion.div
-                        id={`faq-answer-${index}`}
-                        role="region"
-                        aria-labelledby={`faq-question-${index}`}
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="overflow-hidden"
-                      >
-
-                        <p className="px-5 md:px-7 pb-6 text-gray-600 text-sm md:text-base leading-relaxed">
-
-                          {item.answer}
-
-                        </p>
-
-                      </motion.div>
-
-                    )}
-
-                  </AnimatePresence>
-
-                </article>
-
-              );
-
-            })}
+            </p>
 
           </div>
 
         </div>
+
+        <a
+          href="tel:0384860875"
+          className="mt-5 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-brand-red px-4 py-4 text-sm font-bold text-white transition-colors hover:bg-rose-700"
+        >
+
+          <Phone
+            size={19}
+            aria-hidden="true"
+          />
+
+          03 84 86 08 75
+
+        </a>
 
       </div>
 
