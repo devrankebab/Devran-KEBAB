@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 
 import {
   Instagram as InstagramIcon,
@@ -9,12 +8,20 @@ import {
 
 import logoHeader from '../logo-header.webp';
 
+// ==========================================
+// DEVRAN KEBAB - INSTAGRAM
+// ==========================================
+
 const INSTAGRAM_URL =
   'https://www.instagram.com/devran.kebab/';
 
-const Instagram: React.FC = () => {
+const INSTAGRAM_HANDLE = '@devran.kebab';
 
-  const reduceMotion = useReducedMotion();
+// ==========================================
+// COMPOSANT PRINCIPAL
+// ==========================================
+
+const Instagram: React.FC = () => {
 
   const [profileImage, setProfileImage] =
     useState('/instagram-profile.jpg');
@@ -23,246 +30,157 @@ const Instagram: React.FC = () => {
 
     <section
       id="instagram"
-      className="relative py-12 md:py-16 bg-brand-gray scroll-mt-36"
+      aria-labelledby="instagram-title"
+      className="bg-brand-gray py-5 sm:py-8 scroll-mt-36"
     >
 
-      <div className="max-w-7xl mx-auto px-5 lg:px-4">
+      <div className="mx-auto max-w-7xl px-4 sm:px-5 lg:px-4">
 
-        <motion.div
-          initial={
-            reduceMotion
-              ? false
-              : { opacity: 0, y: 25 }
-          }
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.6
-          }}
-          className="relative bg-brand-black text-white rounded-[2rem] md:rounded-[3rem] p-7 md:p-12 overflow-hidden"
-        >
+        <div className="relative overflow-hidden rounded-2xl bg-brand-black p-4 text-white sm:rounded-3xl sm:p-6 lg:p-7">
 
-          {/* DÉCORATION DE FOND */}
-
-          <div
-            className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-brand-red opacity-15 blur-[100px] pointer-events-none"
-            aria-hidden="true"
-          />
+          {/* DÉCORATION DISCRÈTE */}
 
           <InstagramIcon
-            size={280}
-            className="absolute -bottom-16 -right-12 text-white/[0.04] rotate-12 pointer-events-none"
+            size={180}
+            className="pointer-events-none absolute -bottom-12 -right-8 rotate-12 text-white/[0.04]"
             aria-hidden="true"
           />
 
-          <div className="relative grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12">
+          {/* CONTENU PRINCIPAL */}
 
-            {/* PRÉSENTATION */}
+          <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
 
-            <div className="lg:col-span-7">
+            {/* PROFIL INSTAGRAM */}
 
-              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/10 rounded-full px-4 py-2 mb-6 text-[10px] font-black uppercase tracking-widest">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-5">
 
-                <InstagramIcon
-                  size={15}
-                  className="text-red-400"
-                  aria-hidden="true"
-                />
+              {/* PHOTO DE PROFIL */}
 
-                Notre communauté
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Découvrir le profil Instagram de Devran Kebab"
+                className="h-16 w-16 shrink-0 rounded-full p-[3px] sm:h-20 sm:w-20"
+                style={{
+                  background:
+                    'linear-gradient(45deg, #FEDA75, #FA7E1E, #D62976, #962FBF)'
+                }}
+              >
+
+                <div className="h-full w-full rounded-full bg-brand-black p-[3px]">
+
+                  <img
+                    src={profileImage}
+                    alt="Photo de profil Devran Kebab"
+                    width={80}
+                    height={80}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => {
+
+                      if (profileImage !== logoHeader) {
+
+                        setProfileImage(logoHeader);
+
+                      }
+
+                    }}
+                    className="h-full w-full rounded-full bg-white object-cover"
+                  />
+
+                </div>
+
+              </a>
+
+              {/* IDENTITÉ DU COMPTE */}
+
+              <div className="min-w-0">
+
+                <div className="mb-1 flex items-center gap-1.5">
+
+                  <InstagramIcon
+                    size={13}
+                    className="shrink-0 text-red-400"
+                    aria-hidden="true"
+                  />
+
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-gray-300">
+
+                    Notre communauté
+
+                  </span>
+
+                </div>
+
+                <h2
+                  id="instagram-title"
+                  className="font-display text-2xl leading-tight text-white sm:text-3xl"
+                >
+
+                  Retrouvez-nous sur Instagram.
+
+                </h2>
+
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+
+                  <span className="text-xs font-bold text-red-400 sm:text-sm">
+
+                    {INSTAGRAM_HANDLE}
+
+                  </span>
+
+                  <span className="hidden items-center gap-1 text-xs text-gray-300 sm:flex">
+
+                    <MapPin
+                      size={13}
+                      aria-hidden="true"
+                    />
+
+                    Lons-le-Saunier
+
+                  </span>
+
+                </div>
+
+                <p className="mt-2 hidden text-sm leading-relaxed text-gray-300 lg:block">
+
+                  Nos spécialités, nos nouveautés et les
+                  coulisses du restaurant.
+
+                </p>
 
               </div>
 
-              <h2 className="font-display text-[clamp(36px,5vw,65px)] leading-[0.95] tracking-tight">
-
-                RETROUVEZ-NOUS
-
-                <br />
-
-                <span className="text-red-400">
-
-                  SUR INSTAGRAM.
-
-                </span>
-
-              </h2>
-
-              <p className="text-gray-300 text-sm md:text-base font-medium leading-relaxed mt-5 max-w-lg">
-
-                Nos spécialités, nos nouveautés,
-                nos actualités et les coulisses
-                du restaurant. Découvrez tout
-                l'univers de Devran Kebab sur Instagram.
-
-              </p>
-
             </div>
 
-            {/* MINIATURE DU PROFIL */}
+            {/* BOUTON INSTAGRAM */}
 
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Voir le profil Instagram devran.kebab"
-              className="lg:col-span-5 block bg-white text-brand-black rounded-[1.5rem] md:rounded-[2rem] p-5 md:p-7 shadow-2xl group motion-safe:hover:-translate-y-1 motion-safe:transition-transform duration-300"
+              aria-label="Suivre Devran Kebab sur Instagram"
+              className="flex min-h-12 w-full shrink-0 items-center justify-center gap-3 rounded-xl bg-brand-red px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-rose-700 active:scale-[0.98] lg:w-auto"
             >
 
-              {/* EN-TÊTE INSTAGRAM */}
+              <InstagramIcon
+                size={20}
+                aria-hidden="true"
+              />
 
-              <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-5">
+              Suivre sur Instagram
 
-                <div className="flex items-center gap-2">
-
-                  <InstagramIcon
-                    size={23}
-                    aria-hidden="true"
-                  />
-
-                  <span className="font-bold text-lg tracking-tight">
-
-                    Instagram
-
-                  </span>
-
-                </div>
-
-                <ArrowUpRight
-                  size={22}
-                  className="text-gray-600 group-hover:text-brand-red transition-colors"
-                  aria-hidden="true"
-                />
-
-              </div>
-
-              {/* PHOTO ET NOM DU PROFIL */}
-
-              <div className="flex items-center gap-4">
-
-                <div
-                  className="w-20 h-20 md:w-24 md:h-24 shrink-0 rounded-full p-[3px]"
-                  style={{
-                    background:
-                      'linear-gradient(45deg, #FEDA75, #FA7E1E, #D62976, #962FBF)'
-                  }}
-                >
-
-                  <div className="w-full h-full rounded-full bg-white p-[3px]">
-
-                    <img
-                      src={profileImage}
-                      alt="Photo de profil Devran Kebab"
-                      width={96}
-                      height={96}
-                      loading="lazy"
-                      decoding="async"
-                      onError={() => {
-
-                        if (profileImage !== logoHeader) {
-
-                          setProfileImage(logoHeader);
-
-                        }
-
-                      }}
-                      className="w-full h-full rounded-full object-cover bg-white"
-                    />
-
-                  </div>
-
-                </div>
-
-                <div className="min-w-0">
-
-                  <span className="font-black text-lg md:text-xl break-words">
-
-                    devran.kebab
-
-                  </span>
-
-                  <p className="text-sm font-bold mt-1">
-
-                    Devran Kebab
-
-                  </p>
-
-                  <p className="text-xs text-gray-600 mt-1">
-
-                    Restaurant
-
-                  </p>
-
-                </div>
-
-              </div>
-
-              {/* BIO DU PROFIL */}
-
-              <div className="mt-6 space-y-2 text-sm leading-relaxed">
-
-                <p className="font-bold">
-
-                  🔥 Devran Kebab · Lons-le-Saunier
-
-                </p>
-
-                <p>
-
-                  🥙 Broche maison 100 % veau
-
-                </p>
-
-                <p>
-
-                  🇹🇷 Saveur authentique, qualité au rendez-vous
-
-                </p>
-
-                <p>
-
-                  📍 Sur place & à emporter
-
-                </p>
-
-              </div>
-
-              {/* LOCALISATION */}
-
-              <div className="flex items-center gap-2 mt-5 text-gray-600 text-xs font-medium">
-
-                <MapPin
-                  size={15}
-                  className="text-brand-red"
-                  aria-hidden="true"
-                />
-
-                Lons-le-Saunier, France
-
-              </div>
-
-              {/* BOUTON INSTAGRAM */}
-
-              <div className="mt-6 w-full bg-brand-red text-white rounded-xl py-4 px-3 flex items-center justify-center gap-3 font-black text-sm group-hover:bg-brand-black transition-colors duration-300">
-
-                <InstagramIcon
-                  size={20}
-                  aria-hidden="true"
-                />
-
-                Voir le profil Instagram
-
-                <ArrowUpRight
-                  size={18}
-                  aria-hidden="true"
-                />
-
-              </div>
+              <ArrowUpRight
+                size={17}
+                aria-hidden="true"
+              />
 
             </a>
 
           </div>
 
-        </motion.div>
+        </div>
 
       </div>
 
