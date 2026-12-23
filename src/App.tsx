@@ -80,37 +80,42 @@ const modalConfig = {
   hours: {
     title: 'Nos horaires',
     subtitle: 'Préparez votre prochaine visite',
-    icon: Clock3
+    icon: Clock3,
+    size: 'default' as const
   },
 
   reviews: {
     title: 'Avis clients',
     subtitle: 'La confiance de nos clients',
-    icon: Star
+    icon: Star,
+    size: 'default' as const
   },
 
   location: {
     title: 'Nous trouver',
     subtitle: 'DEVRAN KEBAB à Lons-le-Saunier',
-    icon: MapPin
+    icon: MapPin,
+    size: 'default' as const
   },
 
   history: {
     title: 'Notre histoire',
-    subtitle: 'Découvrez notre identité et nos engagements',
-    icon: Store
+    subtitle: 'Notre identité et nos engagements',
+    icon: Store,
+    size: 'large' as const
   },
 
   faq: {
     title: 'Questions fréquentes',
     subtitle: 'Toutes les réponses à vos questions',
-    icon: MessageCircle
+    icon: MessageCircle,
+    size: 'default' as const
   }
 
 };
 
 // ==========================================
-// COMPATIBILITÉ AVEC LES LIENS EXISTANTS
+// COMPATIBILITÉ DES LIENS
 // ==========================================
 
 const modalRoutes: Record<string, ModalSection> = {
@@ -135,6 +140,20 @@ const modalRoutes: Record<string, ModalSection> = {
 
 };
 
+const modalHashes: Record<ModalSection, string> = {
+
+  hours: 'horaires',
+
+  reviews: 'avis',
+
+  location: 'location',
+
+  history: 'histoire',
+
+  faq: 'faq'
+
+};
+
 // ==========================================
 // INDICATEUR DE CHARGEMENT
 // ==========================================
@@ -148,7 +167,7 @@ const LoadingContent = () => (
 
     <LoaderCircle
       size={28}
-      className="motion-safe:animate-spin text-brand-red"
+      className="text-brand-red motion-safe:animate-spin"
       aria-hidden="true"
     />
 
@@ -214,6 +233,14 @@ function App() {
     }
 
     setActiveModal(section);
+
+    const nextHash = modalHashes[section];
+
+    if (window.location.hash !== `#${nextHash}`) {
+
+      window.location.hash = nextHash;
+
+    }
 
   };
 
@@ -293,7 +320,7 @@ function App() {
 
       }
 
-      // Ouverture des fenêtres depuis les liens existants
+      // OUVERTURE DES FENÊTRES
 
       if (
         Object.prototype.hasOwnProperty.call(
@@ -312,7 +339,7 @@ function App() {
 
       setActiveModal(null);
 
-      // Navigation classique vers les autres sections
+      // NAVIGATION VERS LES SECTIONS
 
       const section =
         document.getElementById(sectionId);
@@ -390,7 +417,7 @@ function App() {
 
       case 'hours':
 
-        return <Location />;
+        return <Location mode="hours" />;
 
       case 'reviews':
 
@@ -398,7 +425,7 @@ function App() {
 
       case 'location':
 
-        return <Location />;
+        return <Location mode="location" />;
 
       case 'history':
 
@@ -433,7 +460,7 @@ function App() {
   const ModalIcon = currentModal?.icon;
 
   // ==========================================
-  // AFFICHAGE DU SITE
+  // AFFICHAGE PRINCIPAL
   // ==========================================
 
   return (
@@ -459,7 +486,7 @@ function App() {
           onSelect={handleQuickAccess}
         />
 
-        {/* CARTE ET SIMULATEUR DE COMMANDE */}
+        {/* CARTE ET SIMULATEUR */}
 
         <MenuSection />
 
@@ -483,7 +510,7 @@ function App() {
 
       </main>
 
-      {/* PIED DE PAGE ET INFORMATIONS LÉGALES */}
+      {/* PIED DE PAGE */}
 
       <Suspense
         fallback={
@@ -518,7 +545,7 @@ function App() {
             : undefined
         }
 
-        size="large"
+        size={currentModal?.size || 'default'}
 
       >
 
